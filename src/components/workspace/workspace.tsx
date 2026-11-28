@@ -51,6 +51,7 @@ export function Workspace() {
     toggleContent,
     isContentVisible,
     toggleTransport,
+    isTransportVisible,
     toggleLogs,
     setFullscreen,
     rotateClockwise,
@@ -189,10 +190,15 @@ export function Workspace() {
       void toggleFullscreen();
     },
     "toggle-reveal-transport": () => {
-      log.info(
-        `settings: reveal transport on hover=${!settings.revealTransportOnHover}`,
-      );
-      saveRevealTransportOnHover(!settings.revealTransportOnHover);
+      const reveal = !settings.revealTransportOnHover;
+      log.info(`settings: reveal transport on hover=${reveal}`);
+      saveRevealTransportOnHover(reveal);
+      // Reveal-on-hover only applies while the bar is hidden: turning it on
+      // hides the docked transport bar now (toggleTransport also persists it).
+      if (reveal && isTransportVisible) {
+        log.info("layout: transport hidden=true (reveal transport on hover)");
+        toggleTransport();
+      }
     },
     "open-settings": () => {
       log.info("navigation: open settings");

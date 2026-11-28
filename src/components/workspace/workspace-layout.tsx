@@ -1,17 +1,12 @@
-import {
-  ResizableHandle,
-  ResizablePanel,
-  ResizablePanelGroup,
-} from "@pziel/pureui";
-import { Content } from "@/components/workspace/content";
-import { Sidebar } from "@/components/workspace/sidebar";
-import { TransportBar } from "@/components/workspace/transport-bar";
-import { useWorkspace } from "@/components/workspace/workspace-context";
-import { useSettings } from "@/lib/settings/settings-context";
+import { Content } from '@/components/workspace/content';
+import { Sidebar } from '@/components/workspace/sidebar';
+import { TransportBar } from '@/components/workspace/transport-bar';
+import { useWorkspace } from '@/components/workspace/workspace-context';
+import { useSettings } from '@/lib/settings/settings-context';
+import { ResizableHandle, ResizablePanel, ResizablePanelGroup } from '@pziel/pureui';
 
 export function WorkspaceLayout() {
-  const { isSidebarVisible, isContentVisible, isTransportVisible } =
-    useWorkspace();
+  const { isSidebarVisible, isContentVisible, isTransportVisible } = useWorkspace();
   const { settings, saveLayout } = useSettings();
 
   // The normal resizable tree stays MOUNTED even when content is hidden - it is

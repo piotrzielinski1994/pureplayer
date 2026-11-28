@@ -71,6 +71,9 @@ function Probe() {
       <button type="button" onClick={() => saveRevealTransportOnHover(false)}>
         save reveal
       </button>
+      <button type="button" onClick={() => saveRevealTransportOnHover(true)}>
+        save reveal on
+      </button>
       <button type="button" onClick={() => saveThemeMode("dark")}>
         save theme mode
       </button>
@@ -277,12 +280,39 @@ describe("SettingsProvider playback + UI savers", () => {
     );
 
     await screen.findByTestId("loaded");
-    await user.click(screen.getByRole("button", { name: /save reveal/i }));
+    await user.click(screen.getByRole("button", { name: "save reveal" }));
 
     await waitFor(() => {
       expect(saveSpy).toHaveBeenCalled();
     });
     expect(saveSpy.mock.calls.at(-1)![0].revealTransportOnHover).toBe(false);
+  });
+
+  // side-effect-contract: turning reveal-on-hover ON also persists the transport bar as hidden,
+  // because the reveal only applies while the bar is hidden (requirement 1)
+  it("should persist transportHidden=true if reveal-on-hover is turned on", async () => {
+    const user = userEvent.setup();
+    const { store, saveSpy } = spiedStore({
+      ...DEFAULT_SETTINGS,
+      revealTransportOnHover: false,
+      transportHidden: false,
+    });
+
+    render(
+      <SettingsProvider store={store}>
+        <Probe />
+      </SettingsProvider>,
+    );
+
+    await screen.findByTestId("loaded");
+    await user.click(screen.getByRole("button", { name: "save reveal on" }));
+
+    await waitFor(() => {
+      expect(saveSpy).toHaveBeenCalled();
+    });
+    const saved = saveSpy.mock.calls.at(-1)![0];
+    expect(saved.revealTransportOnHover).toBe(true);
+    expect(saved.transportHidden).toBe(true);
   });
 
   // side-effect-contract: saveSidebarHidden calls store.save with the new flag (TC-011, AC-009)

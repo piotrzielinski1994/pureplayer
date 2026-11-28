@@ -75,24 +75,29 @@ export function Content() {
       </div>
       <ResizablePanelGroup orientation="vertical" className="min-h-0 flex-1">
         <ResizablePanel id="viewport" defaultSize="75%">
-          <div
-            className="relative h-full overflow-hidden"
-            onMouseMove={handleMouseMove}
-            onMouseLeave={handleMouseLeave}
-          >
-            <Viewport />
-            {isRevealed && (
-              <div
-                data-testid="transport-overlay"
-                // Pointer resting ON the bar must keep it open: freeze the idle timer
-                // while hovered, restart the countdown when the cursor returns to video.
-                onMouseEnter={handleBarEnter}
-                onMouseLeave={handleBarLeave}
-                className="absolute inset-x-0 bottom-0 bg-background/80 backdrop-blur-sm"
-              >
-                <TransportBar />
-              </div>
-            )}
+          {/* The docked bar is part of the viewport column, not a sibling of the
+            whole group: the transport bar must always sit ABOVE the Logs panel. */}
+          <div className="flex h-full min-h-0 flex-col">
+            <div
+              className="relative min-h-0 flex-1 overflow-hidden"
+              onMouseMove={handleMouseMove}
+              onMouseLeave={handleMouseLeave}
+            >
+              <Viewport />
+              {isRevealed && (
+                <div
+                  data-testid="transport-overlay"
+                  // Pointer resting ON the bar must keep it open: freeze the idle timer
+                  // while hovered, restart the countdown when the cursor returns to video.
+                  onMouseEnter={handleBarEnter}
+                  onMouseLeave={handleBarLeave}
+                  className="absolute inset-x-0 bottom-0 bg-background/80 backdrop-blur-sm"
+                >
+                  <TransportBar />
+                </div>
+              )}
+            </div>
+            {isTransportVisible && <TransportBar />}
           </div>
         </ResizablePanel>
         {isLogsVisible && (
@@ -104,7 +109,6 @@ export function Content() {
           </>
         )}
       </ResizablePanelGroup>
-      {isTransportVisible && <TransportBar />}
     </div>
   );
 }

@@ -114,6 +114,22 @@ describe("Logs panel toggle and chrome (AC-008)", () => {
     await waitFor(() => expect(region).not.toBeVisible());
   });
 
+  // behavior: the docked transport bar always sits ABOVE the Logs panel (requirement 2)
+  it("should place the transport bar above the Logs panel if both are visible", async () => {
+    const user = userEvent.setup();
+    await renderLayout();
+
+    await user.click(screen.getByRole("button", { name: "do-toggle-logs" }));
+    await waitFor(() => expect(logsRegion()).toBeInTheDocument());
+
+    const bar = document.querySelector("[data-transport-bar]");
+    const logs = logsRegion();
+    expect(bar).not.toBeNull();
+    expect(logs).not.toBeNull();
+    const position = bar?.compareDocumentPosition(logs as Node) ?? 0;
+    expect(position & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
+  });
+
   // behavior: the viewport region survives a logs toggle (no remount churn)
   it("should keep the viewport region mounted if the Logs panel is toggled", async () => {
     const user = userEvent.setup();

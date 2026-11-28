@@ -146,7 +146,16 @@ export function SettingsProvider({ store, children }: SettingsProviderProps) {
   const saveRevealTransportOnHover = useCallback(
     (revealTransportOnHover: boolean) => {
       log.info(`settings: reveal transport on hover=${revealTransportOnHover}`);
-      update((base) => ({ ...base, revealTransportOnHover }));
+      if (revealTransportOnHover) {
+        log.info("settings: transport hidden=true (reveal transport on hover)");
+      }
+      update((base) => ({
+        ...base,
+        revealTransportOnHover,
+        // Reveal-on-hover only applies while the bar is hidden, so turning it on
+        // also hides the docked transport bar.
+        transportHidden: revealTransportOnHover ? true : base.transportHidden,
+      }));
     },
     [update],
   );

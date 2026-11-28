@@ -1,5 +1,7 @@
 # pureplayer
 
+Read CLAUDE.local.md first — its rules override this file.
+
 Briefing for Claude Code. Read [README.md](README.md) first - setup, commands, repo layout. This file lists conventions and the non-obvious bits not visible from reading individual files.
 
 ## Communication

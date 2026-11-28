@@ -1,12 +1,12 @@
-import { cn, ScrollArea } from "@pziel/pureui";
 import {
   ContextMenu,
   ContextMenuContent,
   ContextMenuItem,
   ContextMenuTrigger,
-} from "@/components/ui/context-menu";
-import { FORMAT_COLOR } from "@/components/workspace/format-color";
-import { useWorkspace } from "@/components/workspace/workspace-context";
+} from '@/components/ui/context-menu';
+import { FORMAT_COLOR } from '@/components/workspace/format-color';
+import { useWorkspace } from '@/components/workspace/workspace-context';
+import { cn, ScrollArea } from '@pziel/pureui';
 
 export function MediaList() {
   const { playlist, selectedNodeId, selectNode, removeMedia } = useWorkspace();
@@ -22,14 +22,14 @@ export function MediaList() {
                 aria-label={media.name}
                 onClick={() => selectNode(media.id)}
                 className={cn(
-                  "flex cursor-pointer items-center gap-2 px-3 py-1 text-[13px] hover:bg-accent",
-                  selectedNodeId === media.id ? "bg-accent" : "bg-background",
+                  'flex cursor-pointer items-center gap-2 px-3 py-1 text-[13px] hover:bg-background',
+                  selectedNodeId === media.id ? 'bg-background' : 'bg-accent',
                 )}
               >
                 <span className="whitespace-nowrap">{media.name}</span>
                 <span
                   className={cn(
-                    "sticky right-0 -mr-3 ml-auto shrink-0 bg-inherit pr-3 pl-2 font-mono text-[11px] font-semibold",
+                    'sticky right-0 -mr-3 ml-auto shrink-0 bg-inherit pr-3 pl-2 font-mono text-[11px] font-semibold',
                     FORMAT_COLOR[media.format],
                   )}
                 >
@@ -46,9 +46,7 @@ export function MediaList() {
         ))}
       </ul>
       {playlist.length === 0 && (
-        <p className="px-3 py-4 text-center text-xs text-muted-foreground">
-          (no media)
-        </p>
+        <p className="px-3 py-4 text-center text-xs text-muted-foreground">(no media)</p>
       )}
     </ScrollArea>
   );
