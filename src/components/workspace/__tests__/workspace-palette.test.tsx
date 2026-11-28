@@ -5,6 +5,7 @@ import { describe, expect, it, vi } from "vitest";
 import { Workspace } from "@/components/workspace/workspace";
 import { WorkspaceProvider } from "@/components/workspace/workspace-context";
 import { createInMemorySettingsStore } from "@/lib/settings/in-memory-store";
+import { DEFAULT_SETTINGS, type Settings } from "@/lib/settings/settings";
 import { SettingsProvider } from "@/lib/settings/settings-context";
 import { SHORTCUT_ACTIONS } from "@/lib/shortcuts/registry";
 import { toggleFullscreen } from "@/lib/tauri";
@@ -33,10 +34,13 @@ type RenderProps = Omit<
   "children"
 >;
 
-const renderWorkspace = (props: RenderProps = { media: fixtureMedia }) =>
+const renderWorkspace = (
+  props: RenderProps = { media: fixtureMedia },
+  settings: Settings = DEFAULT_SETTINGS,
+) =>
   render(
     <HotkeysProvider>
-      <SettingsProvider store={createInMemorySettingsStore()}>
+      <SettingsProvider store={createInMemorySettingsStore(settings)}>
         <WorkspaceProvider {...props}>
           <Workspace />
         </WorkspaceProvider>
@@ -301,6 +305,30 @@ describe("Workspace command palette integration", () => {
     expect(
       screen.getByRole("option", { name: /toggle transport bar/i }),
     ).toBeInTheDocument();
+  });
+
+  // side-effect-contract: turning reveal-on-hover on hides the docked transport bar, because the
+  // reveal only applies while the bar is hidden (requirement 1)
+  it("should hide the transport bar if the reveal-on-hover hotkey turns it on", async () => {
+    const user = userEvent.setup();
+    renderWorkspace(
+      { media: fixtureMedia, initialActiveMediaId: "v-1" },
+      {
+        ...DEFAULT_SETTINGS,
+        revealTransportOnHover: false,
+        transportHidden: false,
+      },
+    );
+
+    await screen.findByRole("button", { name: /previous/i });
+
+    await user.keyboard("{Control>}{Shift>}h{/Shift}{/Control}");
+
+    await waitFor(() =>
+      expect(
+        screen.queryByRole("button", { name: /previous/i }),
+      ).not.toBeInTheDocument(),
+    );
   });
 
   // side-effect-contract: Mod+Shift+J toggles the Logs panel without opening the palette (AC-007)
