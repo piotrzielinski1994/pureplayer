@@ -12,6 +12,7 @@ import {
   trackFromProperties,
 } from "@/components/workspace/track-list";
 import { useWorkspace } from "@/components/workspace/workspace-context";
+import { log } from "@/lib/logging/log";
 import {
   attachHlsJs,
   canPlayNativeHls,
@@ -269,6 +270,89 @@ export function Viewport() {
   // Briefly surface the newly set speed or volume in the top-right corner; one
   // slot, so the latest change replaces the previous text.
   const CORNER_OVERLAY_MS = 1000;
+
+  // Keyboard navigation for the subtitle/audio track pickers. The pickers are
+  // portaled to document.body, and the global hotkey manager (which binds
+  // ArrowUp/ArrowDown to volume) calls stopPropagation on those keys, so a
+  // normal bubble-phase onKeyDown on the picker container never fires. Handle
+  // the keys in a capture-phase document listener instead, which runs first.
+  useEffect(() => {
+    if (!subtitlePickerOpen && !audioPickerOpen) {
+      return;
+    }
+    const openPicker = (): HTMLElement | null => {
+      if (subtitlePickerOpen) {
+        return document.querySelector<HTMLElement>(
+          '[data-testid="subtitle-picker"]',
+        );
+      }
+      return document.querySelector<HTMLElement>(
+        '[data-testid="audio-picker"]',
+      );
+    };
+    const raf = requestAnimationFrame(() => {
+      const container = openPicker();
+      const items = container?.querySelectorAll<HTMLButtonElement>(
+        "[data-track-item]",
+      );
+      items?.[0]?.focus();
+    });
+
+    const onKeyDown = (event: KeyboardEvent) => {
+      const container = openPicker();
+      if (!container) {
+        return;
+      }
+      const items = Array.from(
+        container.querySelectorAll<HTMLButtonElement>("[data-track-item]"),
+      );
+      if (items.length === 0) {
+        return;
+      }
+      const current = document.activeElement as HTMLButtonElement | null;
+      const index = current ? items.indexOf(current) : -1;
+
+      let handled = false;
+      if (event.key === "Escape") {
+        handled = true;
+        log.info("track: picker closed (escape)");
+        setSubtitlePickerOpen(false);
+        setAudioPickerOpen(false);
+      } else if (event.key === "ArrowDown") {
+        handled = true;
+        const next = index < 0 ? 0 : (index + 1) % items.length;
+        items[next]?.focus();
+      } else if (event.key === "ArrowUp") {
+        handled = true;
+        const prev = index <= 0 ? items.length - 1 : index - 1;
+        items[prev]?.focus();
+      } else if (event.key === "Home") {
+        handled = true;
+        items[0]?.focus();
+      } else if (event.key === "End") {
+        handled = true;
+        items[items.length - 1]?.focus();
+      }
+
+      if (handled) {
+        event.preventDefault();
+        event.stopPropagation();
+        event.stopImmediatePropagation();
+      }
+    };
+
+    document.addEventListener("keydown", onKeyDown, true);
+    return () => {
+      cancelAnimationFrame(raf);
+      document.removeEventListener("keydown", onKeyDown, true);
+    };
+  }, [
+    subtitlePickerOpen,
+    audioPickerOpen,
+    setSubtitlePickerOpen,
+    setAudioPickerOpen,
+  ]);
+
   const flashCorner = useCallback((text: string) => {
     setCornerText(text);
     if (cornerTimerRef.current !== null) {
@@ -941,7 +1025,9 @@ export function Viewport() {
                 </div>
                 <button
                   type="button"
-                  className="block w-full px-2 py-1 text-left hover:bg-muted"
+                  data-track-item
+                  autoFocus
+                  className="block w-full px-2 py-1 text-left hover:bg-muted focus:bg-muted focus:outline-none"
                   onClick={() => {
                     void mpvSetSubtitle(null)
                       .then(() => {
@@ -967,7 +1053,8 @@ export function Viewport() {
                   <button
                     key={track.id ?? track.title}
                     type="button"
-                    className="block w-full px-2 py-1 text-left hover:bg-muted"
+                    data-track-item
+                    className="block w-full px-2 py-1 text-left hover:bg-muted focus:bg-muted focus:outline-none"
                     onClick={() => {
                       if (track.id !== null) {
                         void mpvSetSubtitle(track.id)
@@ -1017,7 +1104,9 @@ export function Viewport() {
                 </div>
                 <button
                   type="button"
-                  className="block w-full px-2 py-1 text-left hover:bg-muted"
+                  data-track-item
+                  autoFocus
+                  className="block w-full px-2 py-1 text-left hover:bg-muted focus:bg-muted focus:outline-none"
                   onClick={() => {
                     void mpvSetAudio(null)
                       .then(() => {
@@ -1041,7 +1130,8 @@ export function Viewport() {
                   <button
                     key={track.id ?? track.title}
                     type="button"
-                    className="block w-full px-2 py-1 text-left hover:bg-muted"
+                    data-track-item
+                    className="block w-full px-2 py-1 text-left hover:bg-muted focus:bg-muted focus:outline-none"
                     onClick={() => {
                       if (track.id !== null) {
                         void mpvSetAudio(track.id)
