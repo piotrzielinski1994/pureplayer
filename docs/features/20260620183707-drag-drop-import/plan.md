@@ -57,7 +57,7 @@ list behaves like Open Files while a drop onto a playing list never hijacks play
   drop handler, render `DropOverlay`.
 - `README.md` - workspace prose: drop files/folders -> append (mention folder recurse + filter).
 - `docs/learnings.md` - any non-obvious gotcha found while wiring the webview drag-drop event in tests.
-- `.pzielinski/FR-3.md` - AC traceability + completion at the end.
+- private `FR-3.md` task file - AC traceability + completion at the end.
 
 ## Tests (TDD)
 

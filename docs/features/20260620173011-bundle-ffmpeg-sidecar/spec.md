@@ -3,7 +3,7 @@
 **Version:** 0.1.0
 **Created:** 2026-06-20
 **Status:** Draft (awaiting approval)
-**Implements:** FR-2 from `.pzielinski/todo.md`. Realises the standalone goal of
+**Implements:** FR-2 from the private task backlog. Realises the standalone goal of
 [../20260620004905-real-playback/spec-ffmpeg.md](../20260620004905-real-playback/spec-ffmpeg.md)
 and the bundled-ffmpeg ADR row.
 

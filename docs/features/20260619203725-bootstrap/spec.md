@@ -132,7 +132,7 @@ state) arrives with future features.
 
 - Node.js (version pinned via `.nvmrc`)
 - Rust stable toolchain + platform Tauri prerequisites (per Tauri 2 docs)
-- npm (no yarn - this repo is outside ~/projects/as24/)
+- npm (no yarn)
 
 ## 9. Infrastructure Prerequisites
 
