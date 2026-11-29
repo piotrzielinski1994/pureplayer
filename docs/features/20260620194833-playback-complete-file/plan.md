@@ -42,7 +42,7 @@ keep ffmpeg failure detection via the `Terminated` code.
   container-vs-codec distinction.
 - `README.md` - workspace prose: drop the "starts playing in under a second" / streaming claim;
   state remux-is-fast / full-transcode-waits.
-- `.pzielinski/FR-2-playback-fix.md` - AC traceability at the end.
+- private `FR-2-playback-fix.md` task file - AC traceability at the end.
 
 ### No change
 - Frontend (`viewport.tsx`, `tauri.ts`) - the served file was the bug, not the player.

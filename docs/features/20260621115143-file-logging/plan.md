@@ -71,7 +71,7 @@ whatever the installed crate exposes.
   file each launch.
 - `docs/learnings.md`: note "app had no logging until FR-12; per-launch file via plugin
   `file_name`".
-- `.pzielinski/todos.md`: add FR-12 entry (or fold under FR-11 follow-ups), tag when done.
+- private `todos.md`: add FR-12 entry (or fold under FR-11 follow-ups), tag when done.
 
 ## Execution order
 
@@ -88,7 +88,7 @@ T1 -> T2 (RED) -> T3 (GREEN) -> T4 -> T5 -> T6 (REFACTOR) -> T7 -> gates -> veri
 | `src-tauri/capabilities/default.json` | log plugin permission (if required) |
 | `README.md` | where logs land |
 | `docs/learnings.md` | logging history note |
-| `.pzielinski/todos.md` | FR-12 entry + tag |
+| private `todos.md` | FR-12 entry + tag |
 
 ## Acceptance verification
 
