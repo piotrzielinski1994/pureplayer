@@ -1009,7 +1009,7 @@ export function Viewport() {
             createPortal(
               <div
                 data-testid="subtitle-picker"
-                className="fixed right-3 top-3 z-[9999] max-h-80 w-72 overflow-auto border border-border bg-background p-2 text-sm text-foreground shadow-lg"
+                className="fixed right-3 top-3 z-[9999] max-h-80 w-72 overflow-auto border border-border bg-accent p-2 text-sm text-foreground shadow-lg"
                 onClick={(e) => e.stopPropagation()}
                 onDoubleClick={(e) => e.stopPropagation()}
               >
@@ -1027,7 +1027,7 @@ export function Viewport() {
                   type="button"
                   data-track-item
                   autoFocus
-                  className="block w-full px-2 py-1 text-left hover:bg-muted focus:bg-muted focus:outline-none"
+                  className="block w-full px-2 py-1 text-left hover:bg-background focus:bg-background focus:outline-none"
                   onClick={() => {
                     void mpvSetSubtitle(null)
                       .then(() => {
@@ -1054,7 +1054,7 @@ export function Viewport() {
                     key={track.id ?? track.title}
                     type="button"
                     data-track-item
-                    className="block w-full px-2 py-1 text-left hover:bg-muted focus:bg-muted focus:outline-none"
+                    className="block w-full px-2 py-1 text-left hover:bg-background focus:bg-background focus:outline-none"
                     onClick={() => {
                       if (track.id !== null) {
                         void mpvSetSubtitle(track.id)
@@ -1088,7 +1088,7 @@ export function Viewport() {
             createPortal(
               <div
                 data-testid="audio-picker"
-                className="fixed right-3 top-3 z-[9999] max-h-80 w-72 overflow-auto border border-border bg-background p-2 text-sm text-foreground shadow-lg"
+                className="fixed right-3 top-3 z-[9999] max-h-80 w-72 overflow-auto border border-border bg-accent p-2 text-sm text-foreground shadow-lg"
                 onClick={(e) => e.stopPropagation()}
                 onDoubleClick={(e) => e.stopPropagation()}
               >
@@ -1106,7 +1106,7 @@ export function Viewport() {
                   type="button"
                   data-track-item
                   autoFocus
-                  className="block w-full px-2 py-1 text-left hover:bg-muted focus:bg-muted focus:outline-none"
+                  className="block w-full px-2 py-1 text-left hover:bg-background focus:bg-background focus:outline-none"
                   onClick={() => {
                     void mpvSetAudio(null)
                       .then(() => {
@@ -1131,7 +1131,7 @@ export function Viewport() {
                     key={track.id ?? track.title}
                     type="button"
                     data-track-item
-                    className="block w-full px-2 py-1 text-left hover:bg-muted focus:bg-muted focus:outline-none"
+                    className="block w-full px-2 py-1 text-left hover:bg-background focus:bg-background focus:outline-none"
                     onClick={() => {
                       if (track.id !== null) {
                         void mpvSetAudio(track.id)
