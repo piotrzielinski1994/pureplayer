@@ -35,7 +35,18 @@ export function WorkspaceLayout() {
               <Sidebar />
             </ResizablePanel>
           )}
-          {isSidebarVisible && <ResizableHandle key="handle" />}
+          {isSidebarVisible && (
+            <ResizableHandle
+              key="handle"
+              // The window is transparent (the mpv surface shows through the
+              // webview), so the handle's translucent `bg-border` line composites
+              // over the DESKTOP and reads as a bright 1px stripe of wallpaper
+              // between the sidebar and the viewport. Paint the app background
+              // under it: the background extends below the border box, so the
+              // line keeps its border colour but is now opaque.
+              className="border-l border-border bg-background"
+            />
+          )}
           <ResizablePanel key="content" id="content" defaultSize="80%">
             <Content />
           </ResizablePanel>
