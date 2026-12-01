@@ -193,6 +193,18 @@ describe("LogsPanel - search + clear (AC-005, AC-006)", () => {
   });
 });
 
+describe("LogsPanel - opaque background", () => {
+  // behavior: the window is transparent (the mpv surface shows through the webview), so a
+  // translucent panel lets the desktop bleed through it; the panel paints an OPAQUE background.
+  it("should paint an opaque background with no alpha modifier", () => {
+    renderLogs([]);
+
+    const section = screen.getByRole("region", { name: "Logs" });
+    expect(section.className).toMatch(/\bbg-muted\b/);
+    expect(section.className).not.toMatch(/\bbg-[a-z-]+\/\d+/);
+  });
+});
+
 describe("LogsPanel - unparseable (AC-006)", () => {
   // behavior: an unparseable record renders its raw text verbatim as info without crashing (TC-009).
   it("should render the raw text verbatim with an info badge", async () => {

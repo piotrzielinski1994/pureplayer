@@ -133,7 +133,9 @@ export function LogsPanel() {
   return (
     <section
       aria-label="Logs"
-      className="flex h-full min-h-0 flex-col overflow-hidden bg-muted/30 font-mono text-xs"
+      // Opaque on purpose: the window itself is transparent (the mpv surface shows
+      // through the webview), so a translucent panel lets the desktop bleed in.
+      className="flex h-full min-h-0 flex-col overflow-hidden bg-muted font-mono text-xs"
     >
       <div className="flex h-7 shrink-0 items-center gap-2 border-b border-border px-2">
         <LogSearchInput value={search} onChange={setSearch} />
