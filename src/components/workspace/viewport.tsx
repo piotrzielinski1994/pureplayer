@@ -204,7 +204,6 @@ export function Viewport() {
     setSubtitlePickerOpen,
     audioPickerOpen,
     setAudioPickerOpen,
-    isSidebarVisible,
     toggleSidebar,
     toggleInvertColors,
   } = useWorkspace();
@@ -1168,14 +1167,12 @@ export function Viewport() {
       <ContextMenuContent>
         <ContextMenuItem onSelect={toggleSidebar}>
           <PanelLeft className="size-3.5" />
-          {isSidebarVisible ? "Hide sidebar" : "Show sidebar"}
+          Toggle sidebar
         </ContextMenuItem>
         {activeMedia && (
           <ContextMenuItem onSelect={toggleInvertColors}>
             <Contrast className="size-3.5" />
-            {viewportTransform.invertColors === true
-              ? "Restore colors"
-              : "Invert colors"}
+            Toggle invert
           </ContextMenuItem>
         )}
         <ContextMenuItem onSelect={() => void quitApp()}>

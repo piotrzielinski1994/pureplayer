@@ -849,8 +849,8 @@ describe("Viewport", () => {
   // behavior: the context menu toggles the sidebar, so a hidden sidebar has a
   // mouse path back (F5)
   it.each([
-    [false, /hide sidebar/i, "false"],
-    [true, /show sidebar/i, "true"],
+    [false, /toggle sidebar/i, "false"],
+    [true, /toggle sidebar/i, "true"],
   ])(
     "should toggle the sidebar from the context menu if it starts hidden=%s",
     async (hidden, label, expected) => {
@@ -873,7 +873,7 @@ describe("Viewport", () => {
     },
   );
 
-  // behavior: the context menu toggles inverted colors, labelled by the next state
+  // behavior: the context menu toggles inverted colors
   it("should toggle inverted colors from the context menu if a video is active", async () => {
     const user = userEvent.setup();
     render(
@@ -885,13 +885,13 @@ describe("Viewport", () => {
 
     fireEvent.contextMenu(region());
     await user.click(
-      await screen.findByRole("menuitem", { name: /invert colors/i }),
+      await screen.findByRole("menuitem", { name: /toggle invert/i }),
     );
     expect(screen.getByLabelText("invert")).toHaveTextContent("true");
 
     fireEvent.contextMenu(region());
     await user.click(
-      await screen.findByRole("menuitem", { name: /restore colors/i }),
+      await screen.findByRole("menuitem", { name: /toggle invert/i }),
     );
     expect(screen.getByLabelText("invert")).toHaveTextContent("false");
   });
@@ -908,7 +908,7 @@ describe("Viewport", () => {
     await screen.findByRole("menuitem", { name: /quit/i });
 
     expect(
-      screen.queryByRole("menuitem", { name: /invert colors/i }),
+      screen.queryByRole("menuitem", { name: /toggle invert/i }),
     ).toBeNull();
   });
 
