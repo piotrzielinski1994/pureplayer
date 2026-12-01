@@ -38,7 +38,7 @@ function SettingsPage() {
   );
 
   return (
-    <div className="flex h-full w-full flex-col">
+    <div className="flex h-full w-full flex-col bg-background text-foreground">
       <header className="flex items-center justify-between border-b px-4 py-2">
         <h1 className="text-lg font-semibold">Settings</h1>
         <Button asChild variant="outline" size="sm">
