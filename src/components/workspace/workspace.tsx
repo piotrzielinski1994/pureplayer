@@ -28,7 +28,13 @@ import {
   watchWindowFocus,
 } from "@/lib/tauri";
 
-export function Workspace() {
+type WorkspaceProps = {
+  // The player stays mounted while another route (Settings) covers it, so its
+  // window-level hotkeys have to stop firing behind that page.
+  hotkeysEnabled?: boolean;
+};
+
+export function Workspace({ hotkeysEnabled = true }: WorkspaceProps = {}) {
   const {
     loadMedia,
     addMedia,
@@ -229,7 +235,7 @@ export function Workspace() {
       },
     },
     useEffectiveShortcuts(),
-    { ignoreInputs: true, preventDefault: true },
+    { ignoreInputs: true, preventDefault: true, enabled: hotkeysEnabled },
   );
 
   const commands: PaletteCommand[] = SHORTCUT_ACTIONS.filter(
