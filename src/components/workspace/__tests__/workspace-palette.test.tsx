@@ -292,6 +292,17 @@ describe("Workspace command palette integration", () => {
     expect(toggleFullscreen).toHaveBeenCalled();
   });
 
+  // side-effect-contract: F11 runs the fullscreen IPC by default
+  it("should toggle fullscreen if F11 is pressed", async () => {
+    const user = userEvent.setup();
+    vi.mocked(toggleFullscreen).mockClear();
+    renderWorkspace({ media: fixtureMedia, initialActiveMediaId: "v-1" });
+
+    await user.keyboard("{F11}");
+
+    await waitFor(() => expect(toggleFullscreen).toHaveBeenCalledTimes(1));
+  });
+
   // behavior: a keyword ('bottom bar') matches the transport action even though its NAME differs (AC-015)
   it("should match the transport action by its 'bottom bar' keyword", async () => {
     const user = userEvent.setup();
