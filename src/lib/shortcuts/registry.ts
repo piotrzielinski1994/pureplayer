@@ -227,7 +227,7 @@ export const SHORTCUT_ACTIONS: readonly ShortcutAction[] = [
     id: "toggle-fullscreen",
     name: "Toggle fullscreen",
     description: "Enter or leave fullscreen playback.",
-    defaultHotkey: "Mod+Shift+F",
+    defaultHotkey: "F11",
     keywords: ["full screen", "immersive"],
   },
   {

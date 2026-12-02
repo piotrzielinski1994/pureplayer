@@ -59,7 +59,7 @@ describe("shortcut registry", () => {
       (action) => action.id === "toggle-reveal-transport",
     );
 
-    expect(fullscreen?.defaultHotkey).toBe("Mod+Shift+F");
+    expect(fullscreen?.defaultHotkey).toBe("F11");
     expect(reveal?.defaultHotkey).toBe("Mod+Shift+H");
   });
 
