@@ -34,7 +34,7 @@ triple present. macOS binaries are GPLv3, Windows and Linux are LGPLv3 - see [do
 | Command | Description |
 | --- | --- |
 | `npm start` | Run the app in development (`tauri dev`). |
-| `npm run tauri build` | Build the distributable desktop bundle. |
+| `npm run tauri:fast` | Build the release binary (no bundle) and link the ffmpeg/ffprobe sidecars next to it. This is the only build used locally - the Desktop symlinks point at `src-tauri/target/release/pureplayer`. |
 
 Each launch writes a fresh `pureplayer-<ts>.log` to the OS app-log dir (macOS
 `~/Library/Logs/com.pzielinski.pureplayer/`).
