@@ -18,7 +18,7 @@ A build started from WSL produces a Linux binary (`src-tauri/target/release/pure
 
 ## Rebuild after every change
 
-After any code change, run `npm run tauri:fast` (`tauri build --no-bundle`) with the PowerShell command above, so the user can launch the real `.exe`. Do not call the work done before the build passes.
+After any code change, run `npm run tauri:fast` (`tauri build --no-bundle`) with the PowerShell command above, so the user can launch the real `.exe`. `tauri:fast` first links the ffmpeg/ffprobe sidecars into `src-tauri/target/release/` (`scripts/link-sidecars.mjs`) - the bare binary resolves them next to itself, so skipping that step breaks playback with "bundled ffmpeg failed". Do not call the work done before the build passes.
 
 ## Communication
 
@@ -46,7 +46,7 @@ After any code change, run `npm run tauri:fast` (`tauri build --no-bundle`) with
 ## Environment (Windows repo, read first)
 
 - This repo lives on a Windows drive and is edited from WSL, but **ALL commands (install, build, test, lint, typecheck, tauri) must run in PowerShell on Windows - never in WSL/Ubuntu.** WSL runs overwrite `node_modules` with Linux binaries and break Windows tooling; `npm ci`/`npm install`/builds/tests in WSL have already broken the tree multiple times.
-- Only release builds are tested - never debug builds. Iterating: `npm run tauri:fast` (release, no-bundle); final verification: `npm run tauri build` (release, with bundle).
+- Only release builds are tested - never debug builds. Iterating and final verification are both `npm run tauri:fast` (release, no-bundle); never `npm run tauri build` - the Desktop symlinks point at the bare binary, not at a bundle.
 - If a WSL run broke `node_modules`, restore with `npm install` in PowerShell.
 - The build target is the host OS: Windows `.exe` from Windows, Linux bundle from WSL/Linux - say which one you built.
 
@@ -80,7 +80,7 @@ Don't add: one-off task context, debugging notes, things obvious from the code i
 
 ## Before committing
 
-- Rebuild the app after every code change, not just the tests: `npm run tauri:fast` (`npm run tauri build` for final verification) so the change is proven to compile and bundle in the real app. Passing `cargo test` / `npm test` is not enough. Run it in PowerShell on Windows - see **Environment (Windows repo, read first)**; never in WSL. The build target is the host OS - a Windows `.exe` is built on Windows, a Linux bundle from WSL/Linux; say which one you built rather than implying the other.
+- Rebuild the app after every code change, not just the tests: `npm run tauri:fast` so the change is proven to compile in the real app. Passing `cargo test` / `npm test` is not enough. Run it in PowerShell on Windows - see **Environment (Windows repo, read first)**; never in WSL. The build target is the host OS - a Windows `.exe` is built on Windows, a Linux binary from WSL/Linux; say which one you built rather than implying the other.
 - Check whether the change makes README.md or CLAUDE.md drift:
   - New script / removed dependency / renamed module -> update README.
   - New convention or gotcha that future-you would miss -> add to CLAUDE.md (or docs/learnings.md).
