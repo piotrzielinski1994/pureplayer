@@ -2879,6 +2879,7 @@ version = "0.3.3"
 dependencies = [
  "base64 0.22.1",
  "chrono",
+ "libloading 0.8.9",
  "log",
  "minisign-verify",
  "objc2",
