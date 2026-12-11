@@ -4,6 +4,7 @@ mod hls_server;
 mod import;
 mod logging;
 mod media;
+mod mpv_macos;
 mod open_files;
 
 use tauri::Manager;
@@ -63,8 +64,8 @@ pub fn run() {
             });
             // Warm the ffmpeg/ffprobe sidecars now (behind the empty UI) so the
             // first dropped file doesn't pay their cold first-spawn cost. The
-            // Windows build ships libmpv instead and has no sidecars.
-            #[cfg(not(windows))]
+            // Windows and macOS builds ship libmpv instead and have no sidecars.
+            #[cfg(not(any(windows, target_os = "macos")))]
             media::prewarm_sidecars(app.handle());
             log::info!("app: setup complete");
             Ok(())
@@ -74,6 +75,13 @@ pub fn run() {
             media::prepare_media,
             media::seek_media,
             media::log_playback,
+            mpv_macos::mpv_mac_init,
+            mpv_macos::mpv_mac_command,
+            mpv_macos::mpv_mac_set_property,
+            mpv_macos::mpv_mac_get_property,
+            mpv_macos::mpv_mac_set_video_margin_ratio,
+            mpv_macos::mpv_mac_set_invert,
+            mpv_macos::mpv_mac_destroy,
             focus::focus_webview,
             import::expand_dropped_paths,
             open_files::take_pending_open_paths,

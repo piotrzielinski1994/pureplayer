@@ -5,6 +5,12 @@
 import { existsSync, readdirSync, symlinkSync, rmSync } from "node:fs";
 import { join, resolve } from "node:path";
 
+// Windows and macOS play through libmpv and ship no sidecars.
+if (process.platform !== "linux") {
+  console.log("link-sidecars: no ffmpeg sidecars on this platform, skipping");
+  process.exit(0);
+}
+
 const root = resolve(import.meta.dirname, "..");
 const binaries = join(root, "src-tauri", "binaries");
 

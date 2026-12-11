@@ -1,13 +1,80 @@
+import { invoke } from "@tauri-apps/api/core";
 import {
-  command,
-  getProperty,
-  init as mpvInit,
+  type MpvConfig,
+  type MpvFormat,
   observeProperties,
-  setProperty,
-  setVideoMarginRatio,
-  destroy as mpvDestroy,
+  command as pluginCommand,
+  destroy as pluginDestroy,
+  getProperty as pluginGetProperty,
+  init as pluginInit,
+  setProperty as pluginSetProperty,
+  setVideoMarginRatio as pluginSetVideoMarginRatio,
+  type VideoMarginRatio,
 } from "tauri-plugin-libmpv-api";
 import { log, logError } from "@/lib/logging/log";
+import { isMacOS } from "@/lib/platform";
+
+type MpvValue = string | boolean | number;
+
+// macOS cannot embed mpv through the plugin (no `--wid` there), so it talks to
+// the app's own render-API backend; its commands take the same arguments and
+// it emits the same `mpv-event-<label>` events, so `observeProperties` works
+// unchanged on both.
+const macBackend = {
+  init: (config: MpvConfig) =>
+    invoke<string>("mpv_mac_init", {
+      mpvConfig: {
+        initialOptions: config.initialOptions ?? {},
+        observedProperties: Object.fromEntries(
+          (config.observedProperties ?? []).map(([name, format]) => [
+            name,
+            format,
+          ]),
+        ),
+      },
+    }),
+  command: (name: string, args: MpvValue[] = []) =>
+    invoke<void>("mpv_mac_command", { name, args }),
+  setProperty: (name: string, value: MpvValue) =>
+    invoke<void>("mpv_mac_set_property", { name, value }),
+  getProperty: (name: string, format: MpvFormat) =>
+    invoke<unknown>("mpv_mac_get_property", { name, format }),
+  setVideoMarginRatio: (ratio: VideoMarginRatio) =>
+    invoke<void>("mpv_mac_set_video_margin_ratio", { ratio }),
+  destroy: () => invoke<void>("mpv_mac_destroy"),
+};
+
+const onMac = isMacOS();
+
+function mpvInit(config: MpvConfig): Promise<string> {
+  return onMac ? macBackend.init(config) : pluginInit(config);
+}
+
+function command(name: string, args: MpvValue[] = []): Promise<void> {
+  return onMac ? macBackend.command(name, args) : pluginCommand(name, args);
+}
+
+function setProperty(name: string, value: MpvValue): Promise<void> {
+  return onMac
+    ? macBackend.setProperty(name, value)
+    : pluginSetProperty(name, value);
+}
+
+function getProperty(name: string, format: MpvFormat): Promise<unknown> {
+  return onMac
+    ? macBackend.getProperty(name, format)
+    : pluginGetProperty(name, format);
+}
+
+function setVideoMarginRatio(ratio: VideoMarginRatio): Promise<void> {
+  return onMac
+    ? macBackend.setVideoMarginRatio(ratio)
+    : pluginSetVideoMarginRatio(ratio);
+}
+
+function mpvDestroy(): Promise<void> {
+  return onMac ? macBackend.destroy() : pluginDestroy();
+}
 
 export type MpvHandle = {
   available: boolean;
@@ -24,36 +91,35 @@ export async function ensureMpv(): Promise<boolean> {
   if (initPromise) return initPromise;
   initPromise = (async () => {
     try {
-      await mpvInit(
-        {
-          initialOptions: {
-            vo: "gpu-next",
-            hwdec: HWDEC,
-            "keep-open": "yes",
-            "force-window": "yes",
-            "osc": "no",
-            "osd-level": 0,
-            // Keep text (SRT) subtitles on the video area only; with our
-            // UI margins (sidebar/logs) mpv would otherwise render them in
-            // the black borders, overlapping panels.
-            "sub-use-margins": "no",
-            "sub-ass-force-margins": "no",
-            // The only OSD drawn is the track list: several long lines, which
-            // the default 55px font would overflow the window with.
-            "osd-font-size": 24,
-          },
-          observedProperties: [
-            ["pause", "flag"],
-            ["time-pos", "double", "none"],
-            ["duration", "double", "none"],
-            ["eof-reached", "flag"],
-            ["speed", "double"],
-          ],
+      await mpvInit({
+        initialOptions: {
+          vo: "gpu-next",
+          hwdec: HWDEC,
+          "keep-open": "yes",
+          "force-window": "yes",
+          osc: "no",
+          "osd-level": 0,
+          // Keep text (SRT) subtitles on the video area only; with our
+          // UI margins (sidebar/logs) mpv would otherwise render them in
+          // the black borders, overlapping panels.
+          "sub-use-margins": "no",
+          "sub-ass-force-margins": "no",
+          // The only OSD drawn is the track list: several long lines, which
+          // the default 55px font would overflow the window with.
+          "osd-font-size": 24,
         },
-        undefined,
-      );
+        observedProperties: [
+          ["pause", "flag"],
+          ["time-pos", "double", "none"],
+          ["duration", "double", "none"],
+          ["eof-reached", "flag"],
+          ["speed", "double"],
+        ],
+      });
       initialized = true;
-      log.info("mpv: initialized");
+      log.info(
+        `mpv: initialized backend=${onMac ? "macos-render-api" : "plugin"}`,
+      );
       return true;
     } catch (e) {
       logError("mpv: init failed", e);
@@ -158,6 +224,12 @@ export async function mpvSetAudio(trackId: number | null): Promise<void> {
 
 export async function mpvSetInvertColors(inverted: boolean): Promise<void> {
   log.info(`mpv: invert colors=${inverted}`);
+  // The macOS libmpv build has no libavfilter `negate`; the backend inverts
+  // with a GLSL user shader on the output instead.
+  if (onMac) {
+    await invoke<void>("mpv_mac_set_invert", { inverted });
+    return;
+  }
   if (inverted) {
     await setProperty("hwdec", HWDEC_COPY);
     await setProperty("vf", "negate");
@@ -233,5 +305,4 @@ export async function mpvDestroyAndReset(): Promise<void> {
   initPromise = null;
 }
 
-export { observeProperties, getProperty, mpvDestroy };
-export { command as mpvCommand };
+export { command as mpvCommand, getProperty, mpvDestroy, observeProperties };

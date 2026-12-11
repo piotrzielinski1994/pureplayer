@@ -51,25 +51,14 @@ jobs:
       - name: Install frontend dependencies
         run: npm ci
 
-      - name: Fetch ffmpeg sidecars (macOS universal)
+      - name: Fetch libmpv runtime (macOS universal)
         if: matrix.platform == 'macos-latest'
-        run: |
-          scripts/fetch-ffmpeg.sh aarch64-apple-darwin
-          scripts/fetch-ffmpeg.sh x86_64-apple-darwin
-          lipo -create \
-            src-tauri/binaries/ffmpeg-aarch64-apple-darwin \
-            src-tauri/binaries/ffmpeg-x86_64-apple-darwin \
-            -output src-tauri/binaries/ffmpeg-universal-apple-darwin
-          lipo -create \
-            src-tauri/binaries/ffprobe-aarch64-apple-darwin \
-            src-tauri/binaries/ffprobe-x86_64-apple-darwin \
-            -output src-tauri/binaries/ffprobe-universal-apple-darwin
-          chmod +x src-tauri/binaries/ffmpeg-universal-apple-darwin src-tauri/binaries/ffprobe-universal-apple-darwin
+        run: scripts/fetch-libmpv.sh macos
 
       - name: Fetch libmpv runtime (Windows)
         if: matrix.platform == 'windows-latest'
         shell: bash
-        run: scripts/fetch-libmpv.sh
+        run: scripts/fetch-libmpv.sh windows
 
       - name: Fetch ffmpeg sidecars (Linux)
         if: matrix.platform == 'ubuntu-22.04'
