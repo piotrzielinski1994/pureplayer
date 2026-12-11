@@ -1,0 +1,27 @@
+{
+  "bundle": {
+    "externalBin": [],
+    "macOS": {
+      "frameworks": [
+        "lib/libass.dylib",
+        "lib/libavcodec.dylib",
+        "lib/libavfilter.dylib",
+        "lib/libavformat.dylib",
+        "lib/libavutil.dylib",
+        "lib/libdav1d.dylib",
+        "lib/libfreetype.dylib",
+        "lib/libfribidi.dylib",
+        "lib/libharfbuzz.dylib",
+        "lib/libmbedcrypto.dylib",
+        "lib/libmbedtls.dylib",
+        "lib/libmbedx509.dylib",
+        "lib/libmpv.dylib",
+        "lib/libpng16.dylib",
+        "lib/libswresample.dylib",
+        "lib/libswscale.dylib",
+        "lib/libuchardet.dylib",
+        "lib/libxml2.dylib"
+      ]
+    }
+  }
+}
