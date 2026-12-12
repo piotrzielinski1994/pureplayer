@@ -34,3 +34,5 @@ src-tauri/lib/
 # Playwright
 test-results
 playwright-report
+
+storybook-static/

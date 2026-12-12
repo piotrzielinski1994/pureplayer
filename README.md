@@ -39,6 +39,8 @@ The Windows and macOS builds ship no ffmpeg: `scripts/fetch-libmpv.sh` puts the 
 | Command | Description |
 | --- | --- |
 | `npm start` | Run the app in development (`tauri dev`). |
+| `npm run storybook` | Run Storybook for the app's components on port 6006. |
+| `npm run build-storybook` | Build the static Storybook into `storybook-static/`. |
 | `npm run tauri:fast` | Build the release binary (no bundle); on Linux also link the ffmpeg/ffprobe sidecars next to it. This is the only build used locally - the Desktop symlinks point at `src-tauri/target/release/pureplayer`. |
 
 Each launch writes a fresh `pureplayer-<ts>.log` to the OS app-log dir (macOS
