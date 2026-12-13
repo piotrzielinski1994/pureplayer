@@ -11,13 +11,17 @@ describe("hasFfmpegFallbackFor", () => {
     ).toBe(false);
   });
 
-  // behavior: macOS and Linux keep the bundled ffmpeg fallback (AC-002)
-  it("should report the ffmpeg fallback if the user agent is macOS or Linux", () => {
+  // behavior: the macOS build ships libmpv and no ffmpeg sidecars, so there is no fallback
+  it("should report no ffmpeg fallback if the user agent is macOS", () => {
     expect(
       hasFfmpegFallbackFor(
         "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/605.1.15 (KHTML, like Gecko)",
       ),
-    ).toBe(true);
+    ).toBe(false);
+  });
+
+  // behavior: Linux keeps the bundled ffmpeg fallback (AC-002)
+  it("should report the ffmpeg fallback if the user agent is Linux", () => {
     expect(
       hasFfmpegFallbackFor(
         "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/605.1.15 (KHTML, like Gecko)",

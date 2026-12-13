@@ -681,8 +681,8 @@ describe("workspace context", () => {
 
   // behavior: appending a video while shuffling slots it into the effective order
   // without reshuffling (E-5). rng=()=>0 freezes the shuffle order to [qb,qc,qa];
-  // reconciling against [qa,qb,qc,qd] appends qd at the end -> [qb,qc,qa,qd], so
-  // Next from qa (no longer last) lands on the appended qd.
+  // reconciling against [qa,qb,qc,qd] appends qd at the end -> [qb,qc,qa,qd]. The
+  // drop activates qd, so Prev lands on qa (a reshuffle would give [qb,qc,qd,qa] -> qc).
   it("should append a dropped-in video to the shuffle order without reshuffling if added while shuffling", async () => {
     const user = userEvent.setup();
     renderProbe({
@@ -693,9 +693,10 @@ describe("workspace context", () => {
 
     await user.click(screen.getByRole("button", { name: "do-toggle-shuffle" }));
     await user.click(screen.getByRole("button", { name: "do-add-d" }));
-    await user.click(screen.getByRole("button", { name: "do-next" }));
-
     expect(screen.getByLabelText("active-id")).toHaveTextContent("qd");
+    await user.click(screen.getByRole("button", { name: "do-prev" }));
+
+    expect(screen.getByLabelText("active-id")).toHaveTextContent("qa");
   });
 
   // behavior: changing the sort while shuffling does NOT reshuffle - the order is

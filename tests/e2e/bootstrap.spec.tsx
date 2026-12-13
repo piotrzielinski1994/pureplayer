@@ -12,10 +12,10 @@ import { rootRoute } from "@/routes/__root";
 import { indexRoute } from "@/routes/index";
 import { settingsRoute } from "@/routes/settings";
 
-// No Tauri host under jsdom; the greet IPC wrapper stays wired but is unused by
-// the player shell, so a stub keeps the boundary from throwing if ever called.
+// No Tauri host under jsdom: every IPC call rejects, as a real invoke returns a
+// Promise and the wrappers (e.g. takePendingOpenPaths) chain .catch on it.
 vi.mock("@tauri-apps/api/core", () => ({
-  invoke: vi.fn(),
+  invoke: vi.fn(() => Promise.reject(new Error("no Tauri host"))),
   isTauri: () => false,
 }));
 

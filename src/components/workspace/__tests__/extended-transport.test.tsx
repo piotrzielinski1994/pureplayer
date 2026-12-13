@@ -394,7 +394,8 @@ describe("extended transport: speed registry + changeRate + readout (AC-006)", (
       await user.click(rateUp);
     }
 
-    expect(screen.getByText(/1\.5x/i)).toBeInTheDocument();
+    const bar = document.querySelector<HTMLElement>("[data-transport-bar]");
+    expect(within(bar as HTMLElement).getByText(/1\.5x/i)).toBeInTheDocument();
   });
 });
 

@@ -126,7 +126,7 @@ describe("MediaList", () => {
   });
 
   // behavior: only the active row stands out from the sidebar - inactive rows
-  // carry the sidebar's muted tone, the active one the background tone
+  // carry the accent tone, the active one the background tone
   it("should tint only the active row with the background color", async () => {
     const user = userEvent.setup();
     renderList();
@@ -134,12 +134,12 @@ describe("MediaList", () => {
     const row = within(getList()).getByRole("listitem", {
       name: /3 - Intro/i,
     });
-    expect(row.className).toMatch(/\bbg-muted\b/);
+    expect(row.className).toMatch(/\bbg-accent\b/);
 
     await user.click(row);
 
     expect(row.className).toMatch(/\bbg-background\b/);
-    expect(row.className).not.toMatch(/\bbg-muted\b/);
+    expect(row.className).not.toMatch(/\bbg-accent\b/);
   });
 
   // behavior: clicking a row flips aria-selected on it (AC-004/TC-002)
