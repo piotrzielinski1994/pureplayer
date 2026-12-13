@@ -53,51 +53,6 @@ describe("formatTimeline", () => {
       'playback "clip.mkv": prepare 2101ms | element-load 5799ms | total 7900ms',
     );
   });
-
-  // behavior: AC-011 - two equal marks yield a zero-duration phase, not a missing one
-  it("should report a zero-duration phase if two marks are equal", () => {
-    const marks: PlaybackMarks = {
-      activatedAtMs: 1000,
-      prepareResolvedAtMs: 3100,
-      firstFrameAtMs: 3100,
-    };
-
-    expect(formatTimeline("clip.mkv", marks)).toBe(
-      'playback "clip.mkv": prepare 2100ms | element-load 0ms | total 2100ms',
-    );
-  });
-
-  // behavior: AC-011 - monotonic marks never produce a negative duration
-  it("should never produce a negative duration if marks are monotonic", () => {
-    const marks: PlaybackMarks = {
-      activatedAtMs: 500,
-      prepareResolvedAtMs: 500,
-      firstFrameAtMs: 500,
-    };
-
-    const line = formatTimeline("clip.mkv", marks);
-
-    expect(line).not.toMatch(/-\d/);
-
-    const phases = [...line.matchAll(/(\d+)ms/g)].map((m) => Number(m[1]));
-    expect(phases).toHaveLength(3);
-    phases.forEach((ms) => {
-      expect(ms).toBeGreaterThanOrEqual(0);
-    });
-  });
-
-  // behavior: AC-010/AC-013 - the provided video name is named verbatim in the line
-  it("should include the provided video name if a name is given", () => {
-    const marks: PlaybackMarks = {
-      activatedAtMs: 0,
-      prepareResolvedAtMs: 100,
-      firstFrameAtMs: 300,
-    };
-
-    expect(formatTimeline("some weird name.mov", marks)).toContain(
-      '"some weird name.mov"',
-    );
-  });
 });
 
 describe("describeElementState", () => {

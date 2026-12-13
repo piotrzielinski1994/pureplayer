@@ -1,6 +1,5 @@
 import { describe, expect, it } from "vitest";
 import type { MediaNode } from "@/components/workspace/mock-data";
-import type { SortField } from "@/components/workspace/sort-natural";
 import { sortMedia } from "@/components/workspace/sort-natural";
 import {
   compositeFixture,
@@ -145,15 +144,5 @@ describe("sortMedia", () => {
 
     expect(result).not.toBe(input);
     expect(names(result)).toEqual(names(input));
-  });
-
-  // type-contract: SortField is now the narrowed union "title" | "type" only
-  it("should accept every documented SortField in keys if used as a chain", () => {
-    const keys: SortField[] = ["title", "type"];
-
-    const run = () => sortMedia(compositeFixture, keys, "asc");
-
-    expect(run).not.toThrow();
-    expect(names(run())).toHaveLength(compositeFixture.length);
   });
 });

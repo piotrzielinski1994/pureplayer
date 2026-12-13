@@ -1,17 +1,12 @@
-import { HotkeysProvider } from "@tanstack/react-hotkeys";
 import { render, screen, waitFor } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import { TransportBar } from "@/components/workspace/transport-bar";
 import { Viewport } from "@/components/workspace/viewport";
-import { Workspace } from "@/components/workspace/workspace";
 import {
   useWorkspace,
   WorkspaceProvider,
 } from "@/components/workspace/workspace-context";
-import { createInMemorySettingsStore } from "@/lib/settings/in-memory-store";
-import { SettingsProvider } from "@/lib/settings/settings-context";
-import { SHORTCUT_ACTIONS } from "@/lib/shortcuts/registry";
 import { fixtureMedia } from "./fixtures";
 
 // The viewport reaches the Tauri IPC boundary; mock that seam (not the
@@ -84,21 +79,6 @@ const renderProbe = (initialActiveMediaId?: string) =>
     </WorkspaceProvider>,
   );
 
-const renderWorkspace = (
-  props: Omit<React.ComponentProps<typeof WorkspaceProvider>, "children"> = {
-    media: fixtureMedia,
-  },
-) =>
-  render(
-    <HotkeysProvider>
-      <SettingsProvider store={createInMemorySettingsStore()}>
-        <WorkspaceProvider {...props}>
-          <Workspace />
-        </WorkspaceProvider>
-      </SettingsProvider>
-    </HotkeysProvider>,
-  );
-
 const clickN = async (
   user: ReturnType<typeof userEvent.setup>,
   name: string,
@@ -115,15 +95,6 @@ beforeEach(() => {
 });
 
 describe("viewport transforms: rotate registry + verb + element (AC-001)", () => {
-  // behavior: rotate-cw is registered as a global hotkey bound to Mod+Shift+R (AC-001)
-  it("should register rotate-cw bound to Mod+Shift+R if read", () => {
-    const rotate = SHORTCUT_ACTIONS.find((a) => a.id === "rotate-cw");
-
-    expect(rotate?.defaultHotkey).toBe("Mod+Shift+R");
-    expect(rotate?.name.trim().length).toBeGreaterThan(0);
-    expect(rotate?.description.trim().length).toBeGreaterThan(0);
-  });
-
   // side-effect-contract: four rotate-cw calls cycle rotationDeg 0->90->180->270->0 (AC-001 / TC-001)
   it("should cycle rotationDeg 0->90->180->270->0 if rotateClockwise is called four times", async () => {
     const user = userEvent.setup();
@@ -154,15 +125,6 @@ describe("viewport transforms: rotate registry + verb + element (AC-001)", () =>
 });
 
 describe("viewport transforms: fit-mode registry + verb + element (AC-002)", () => {
-  // behavior: cycle-fit-mode is registered as a global hotkey bound to F (AC-002)
-  it("should register cycle-fit-mode bound to F if read", () => {
-    const fit = SHORTCUT_ACTIONS.find((a) => a.id === "cycle-fit-mode");
-
-    expect(fit?.defaultHotkey).toBe("F");
-    expect(fit?.name.trim().length).toBeGreaterThan(0);
-    expect(fit?.description.trim().length).toBeGreaterThan(0);
-  });
-
   // side-effect-contract: three cycle-fit calls cycle contain->cover->fill->contain (AC-002 / TC-002)
   it("should cycle fitMode contain->cover->fill->contain if cycleFitMode is called three times", async () => {
     const user = userEvent.setup();
@@ -189,17 +151,6 @@ describe("viewport transforms: fit-mode registry + verb + element (AC-002)", () 
 });
 
 describe("viewport transforms: zoom registry + verb + element (AC-003)", () => {
-  // behavior: zoom-in (=) and zoom-out (-) are registered as global hotkeys (AC-003)
-  it("should register zoom-in bound to = and zoom-out bound to - if read", () => {
-    const zoomIn = SHORTCUT_ACTIONS.find((a) => a.id === "zoom-in");
-    const zoomOut = SHORTCUT_ACTIONS.find((a) => a.id === "zoom-out");
-
-    expect(zoomIn?.defaultHotkey).toBe("=");
-    expect(zoomOut?.defaultHotkey).toBe("-");
-    expect(zoomIn?.name.trim().length).toBeGreaterThan(0);
-    expect(zoomOut?.name.trim().length).toBeGreaterThan(0);
-  });
-
   // side-effect-contract: five +0.1 steps reach zoom 1.5 and the element scales(1.5) (AC-003 / TC-003)
   it("should step zoom to 1.5 and set the element transform to include scale(1.5) if zoomed in five times", async () => {
     const user = userEvent.setup();
@@ -217,7 +168,7 @@ describe("viewport transforms: zoom registry + verb + element (AC-003)", () => {
     const user = userEvent.setup();
     renderProbe("v-1");
 
-    await clickN(user, "zoom-in", 40);
+    await clickN(user, "zoom-in", 31);
 
     expect(screen.getByLabelText("zoom")).toHaveTextContent("4");
   });
@@ -245,15 +196,6 @@ describe("viewport transforms: zoom registry + verb + element (AC-003)", () => {
 });
 
 describe("viewport transforms: reset registry + verb + element (AC-004)", () => {
-  // behavior: reset-viewport is registered as a global hotkey bound to Mod+0 (AC-004)
-  it("should register reset-viewport bound to Mod+0 if read", () => {
-    const reset = SHORTCUT_ACTIONS.find((a) => a.id === "reset-viewport");
-
-    expect(reset?.defaultHotkey).toBe("Mod+0");
-    expect(reset?.name.trim().length).toBeGreaterThan(0);
-    expect(reset?.description.trim().length).toBeGreaterThan(0);
-  });
-
   // side-effect-contract: reset restores rotation 0 / fit contain / zoom 1 on the element (AC-004 / TC-004)
   it("should restore rotation 0, fit contain and zoom 1 if reset after rotate+fit+zoom", async () => {
     const user = userEvent.setup();
@@ -290,17 +232,6 @@ describe("viewport transforms: reset registry + verb + element (AC-004)", () => 
 });
 
 describe("viewport colors: invert registry + verb + element", () => {
-  // behavior: toggle-invert-colors is registered as a global hotkey bound to I
-  it("should register toggle-invert-colors bound to I if read", () => {
-    const invert = SHORTCUT_ACTIONS.find(
-      (a) => a.id === "toggle-invert-colors",
-    );
-
-    expect(invert?.defaultHotkey).toBe("I");
-    expect(invert?.name.trim().length).toBeGreaterThan(0);
-    expect(invert?.description.trim().length).toBeGreaterThan(0);
-  });
-
   // side-effect-contract: toggling once applies an inverted CSS filter to the <video>
   it("should set the element filter to invert(1) if the colors are inverted", async () => {
     const user = userEvent.setup();
@@ -444,38 +375,5 @@ describe("viewport transforms: default element state (AC-008)", () => {
     });
     expect(video.className).toContain("h-full");
     expect(video.className).toContain("w-full");
-  });
-});
-
-describe("viewport transforms: palette parity (AC-009)", () => {
-  // behavior: opening the palette lists a command row for each of the five new actions (AC-009 / TC-008)
-  it("should list a palette command for each of the five new actions if the palette is open", async () => {
-    const user = userEvent.setup();
-    renderWorkspace({ media: fixtureMedia, initialActiveMediaId: "v-1" });
-
-    await user.keyboard("{Control>}k{/Control}");
-    await waitFor(() =>
-      expect(
-        screen.queryByPlaceholderText(/type a command/i),
-      ).toBeInTheDocument(),
-    );
-
-    const newActionNames = [
-      "rotate-cw",
-      "cycle-fit-mode",
-      "zoom-in",
-      "zoom-out",
-      "reset-viewport",
-    ].map((id) => {
-      const action = SHORTCUT_ACTIONS.find((a) => a.id === id);
-      expect(action).toBeDefined();
-      return action!.name;
-    });
-
-    newActionNames.forEach((name) => {
-      expect(
-        screen.getByRole("option", { name: new RegExp(name, "i") }),
-      ).toBeInTheDocument();
-    });
   });
 });

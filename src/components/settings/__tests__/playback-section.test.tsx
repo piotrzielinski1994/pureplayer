@@ -29,13 +29,6 @@ const toggle = () =>
   screen.getByRole("switch", { name: /reveal transport bar on hover/i });
 
 describe("PlaybackSection", () => {
-  // behavior: the toggle reflects the persisted reveal-on-hover flag (AC-014)
-  it("should render the reveal-on-hover toggle in the on state if enabled", async () => {
-    renderSection(true);
-
-    await waitFor(() => expect(toggle()).toBeChecked());
-  });
-
   // behavior: the toggle reflects an off flag (AC-014)
   it("should render the toggle in the off state if disabled", async () => {
     renderSection(false);

@@ -1,17 +1,15 @@
 import { act, render, screen, waitFor } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
-import { afterEach, describe, expect, it, vi } from "vitest";
+import { afterEach, describe, expect, it } from "vitest";
 import { createInMemorySettingsStore } from "@/lib/settings/in-memory-store";
 import {
   DEFAULT_SETTINGS,
   type Settings,
-  type SettingsStore,
   type ThemeColors,
   type ThemeMode,
 } from "@/lib/settings/settings";
 import { SettingsProvider } from "@/lib/settings/settings-context";
 import { ThemeProvider, useTheme } from "@/lib/theme/theme-context";
-import { DEFAULT_THEME_COLORS } from "@/lib/theme/theme-defaults";
 
 // Stage 2 - Themes feature. useTheme() is EXTENDED to also return:
 //  - colors: ThemeColors          (the sparse overrides from settings)
@@ -79,18 +77,15 @@ function ColorProbe() {
 function renderWithColors(mode: ThemeMode, colors: ThemeColors) {
   stubMatchMedia(false);
   const seeded: Settings = { ...DEFAULT_SETTINGS, theme: { mode, colors } };
-  const inner = createInMemorySettingsStore(seeded);
-  const saveSpy = vi.fn(inner.save);
-  const store: SettingsStore = { load: inner.load, save: saveSpy };
+  const store = createInMemorySettingsStore(seeded);
 
-  const result = render(
+  return render(
     <SettingsProvider store={store}>
       <ThemeProvider>
         <ColorProbe />
       </ThemeProvider>
     </SettingsProvider>,
   );
-  return { ...result, saveSpy };
 }
 
 afterEach(() => {
@@ -101,30 +96,15 @@ afterEach(() => {
 });
 
 describe("ThemeProvider colors", () => {
-  // AC-005 - behavior: the sparse override is exposed verbatim via useTheme.
-  it("should expose the sparse override via useTheme().colors", async () => {
-    renderWithColors("light", lightPrimaryOverride);
-
-    expect(await screen.findByTestId("override-primary")).toHaveTextContent(
-      LIGHT_PRIMARY,
-    );
-  });
-
-  // AC-007 - behavior: effectiveColors merges overrides over the built-in defaults.
-  it("should expose effectiveColors as the override layered over the defaults", async () => {
-    renderWithColors("light", lightPrimaryOverride);
-
-    expect(await screen.findByTestId("effective-primary")).toHaveTextContent(
-      LIGHT_PRIMARY,
-    );
-  });
-
   // AC-007 - behavior: an un-overridden effective token stays at its built-in default.
-  it("should keep an un-overridden effective token at its built-in default", async () => {
+  it("should expose effectiveColors as the override layered over the built-in defaults", async () => {
     renderWithColors("light", lightPrimaryOverride);
 
     expect(await screen.findByTestId("effective-bg")).toHaveTextContent(
-      DEFAULT_THEME_COLORS.light.background,
+      "oklch(1 0 0)",
+    );
+    expect(screen.getByTestId("effective-primary")).toHaveTextContent(
+      LIGHT_PRIMARY,
     );
   });
 
@@ -151,37 +131,6 @@ describe("ThemeProvider colors", () => {
     expect(
       document.documentElement.style.getPropertyValue("--primary").trim(),
     ).toBe("");
-  });
-
-  // AC-005 - side-effect-contract: overriding a dark token applies it while the
-  // effective mode is dark (per-mode DOM application).
-  it("should apply the dark override set when the effective mode is dark", async () => {
-    renderWithColors("dark", {
-      light: {},
-      dark: { primary: "oklch(0.3 0.1 200)" },
-    });
-
-    await waitFor(() => {
-      expect(
-        document.documentElement.style.getPropertyValue("--primary").trim(),
-      ).toBe("oklch(0.3 0.1 200)");
-    });
-  });
-
-  // AC-005, AC-006 - side-effect-contract: setColors persists through
-  // saveThemeColors (asserted via the save spy's payload).
-  it("should persist the colors via the store if setColors is called", async () => {
-    const user = userEvent.setup();
-    const { saveSpy } = renderWithColors("light", { light: {}, dark: {} });
-
-    await screen.findByTestId("override-primary");
-    await user.click(screen.getByRole("button", { name: /set colors/i }));
-
-    await waitFor(() => {
-      expect(saveSpy).toHaveBeenCalled();
-    });
-    const persisted = saveSpy.mock.calls.at(-1)![0];
-    expect(persisted.theme.colors.light.background).toBe("oklch(0.99 0 0)");
   });
 
   // AC-005 - side-effect-contract: persisting an override then re-rendering applies

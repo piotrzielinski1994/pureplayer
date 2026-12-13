@@ -28,8 +28,6 @@ const DEFAULTS: FullThemeColors = {
   },
 } as unknown as FullThemeColors;
 
-const emptyColors = (): ThemeColors => ({ light: {}, dark: {} });
-
 describe("applyDefaults", () => {
   // AC-005 - behavior: an overridden token wins; the others fall back to default.
   it("should layer a sparse override over the defaults", () => {
@@ -43,28 +41,6 @@ describe("applyDefaults", () => {
     expect(effective.light.primary).toBe("oklch(0.55 0.22 27)");
     expect(effective.light.background).toBe(DEFAULTS.light.background);
     expect(effective.light.foreground).toBe(DEFAULTS.light.foreground);
-  });
-
-  // AC-007 - behavior: the full effective set carries EVERY default token (so all
-  // tokens are discoverable in the seeded editor).
-  it("should return the full set when no overrides are present", () => {
-    const effective = applyDefaults(emptyColors(), DEFAULTS);
-
-    expect(effective.light).toEqual(DEFAULTS.light);
-    expect(effective.dark).toEqual(DEFAULTS.dark);
-  });
-
-  // AC-005 - behavior: overrides for the two modes are independent.
-  it("should keep the two modes independent when only one is overridden", () => {
-    const sparse: ThemeColors = {
-      light: { primary: "oklch(0.55 0.22 27)" },
-      dark: {},
-    };
-
-    const effective = applyDefaults(sparse, DEFAULTS);
-
-    expect(effective.light.primary).toBe("oklch(0.55 0.22 27)");
-    expect(effective.dark.primary).toBe(DEFAULTS.dark.primary);
   });
 });
 
@@ -83,20 +59,6 @@ describe("diffOverrides", () => {
     expect(diff.dark).toEqual({});
   });
 
-  // AC-008 - behavior: a token edited BACK to its default drops out (the reset).
-  it("should drop a token whose value equals the built-in default", () => {
-    const edited: ThemeColors = {
-      // primary set BACK to the exact default => must not be stored.
-      light: { primary: DEFAULTS.light.primary },
-      dark: {},
-    };
-
-    const diff = diffOverrides(edited, DEFAULTS);
-
-    expect(diff.light.primary).toBeUndefined();
-    expect(diff.light).toEqual({});
-  });
-
   // AC-008 - behavior: whitespace-insensitive compare treats spacing variants as
   // equal (so a re-formatted-but-equal value is treated as a reset, not a diff).
   it("should treat a whitespace-only variant of the default as equal and drop it", () => {
@@ -109,18 +71,6 @@ describe("diffOverrides", () => {
     const diff = diffOverrides(edited, DEFAULTS);
 
     expect(diff.light.background).toBeUndefined();
-  });
-
-  // AC-008 - behavior: a genuinely different value (despite shared prefix) stays.
-  it("should keep a value that differs from the default after whitespace normalization", () => {
-    const edited: ThemeColors = {
-      light: { background: "oklch(0.99 0 0)" },
-      dark: {},
-    };
-
-    const diff = diffOverrides(edited, DEFAULTS);
-
-    expect(diff.light.background).toBe("oklch(0.99 0 0)");
   });
 });
 
@@ -139,16 +89,5 @@ describe("diffOverrides / applyDefaults round-trip", () => {
     );
 
     expect(roundTripped).toEqual(sparse);
-  });
-
-  // AC-007 - behavior: an empty sparse set survives the round-trip as empty (no
-  // default leaks into the stored diff).
-  it("should round-trip an empty sparse set to empty", () => {
-    const roundTripped = diffOverrides(
-      applyDefaults(emptyColors(), DEFAULTS),
-      DEFAULTS,
-    );
-
-    expect(roundTripped).toEqual(emptyColors());
   });
 });

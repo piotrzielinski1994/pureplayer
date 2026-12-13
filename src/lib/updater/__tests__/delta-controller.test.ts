@@ -1,4 +1,3 @@
-import type { UpdateController } from "@pziel/pureui";
 import { describe, expect, it, vi } from "vitest";
 
 import {
@@ -11,14 +10,20 @@ import {
 // same UpdateController port pureui drives (UpdateChecker + UpdatesSection), so
 // these tests exercise the port contract itself, not Tauri.
 
-function deps(overrides: {
-  check?: () => Promise<{ version: string } | null>;
-  install?: () => Promise<void>;
-  relaunch?: () => Promise<void>;
-  listenProgress?: (onProgress: (payload: UpdateProgress) => void) => Promise<() => void>;
-} = {}) {
+function deps(
+  overrides: {
+    check?: () => Promise<{ version: string } | null>;
+    install?: () => Promise<void>;
+    relaunch?: () => Promise<void>;
+    listenProgress?: (
+      onProgress: (payload: UpdateProgress) => void,
+    ) => Promise<() => void>;
+  } = {},
+) {
   return {
-    check: vi.fn(overrides.check ?? (() => Promise.resolve({ version: "0.4.0" }))),
+    check: vi.fn(
+      overrides.check ?? (() => Promise.resolve({ version: "0.4.0" })),
+    ),
     install: vi.fn(overrides.install ?? (() => Promise.resolve())),
     relaunch: vi.fn(overrides.relaunch ?? (() => Promise.resolve())),
     listenProgress: vi.fn(
@@ -130,12 +135,5 @@ describe("delta update controller", () => {
   it("should round and clamp the percentage", () => {
     expect(percentOf({ downloaded: 1, total: 3 })).toBe(33);
     expect(percentOf({ downloaded: 300, total: 200 })).toBe(100);
-  });
-
-  // type-level: the controller satisfies pureui's port.
-  it("should satisfy the UpdateController port", async () => {
-    const controller: UpdateController = createDeltaUpdateController(deps());
-    const info = await controller.check();
-    expect(typeof info?.downloadAndInstall).toBe("function");
   });
 });

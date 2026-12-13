@@ -33,18 +33,12 @@ describe("log", () => {
   });
 
   // behavior: with the Tauri bridge present the line goes to the plugin (same file as Rust logs)
-  it("should forward an info line to the plugin when the Tauri bridge exists", () => {
+  it("should forward each level to its plugin writer when the Tauri bridge exists", () => {
     enableTauriIpc();
     log.info("playback: play");
-
-    expect(pluginInfo).toHaveBeenCalledWith("playback: play");
-  });
-
-  // behavior: the error level reaches the plugin's error writer
-  it("should forward an error line to the plugin error writer", () => {
-    enableTauriIpc();
     log.error("prepare_media failed path=/v/a.mkv");
 
+    expect(pluginInfo).toHaveBeenCalledWith("playback: play");
     expect(pluginError).toHaveBeenCalledWith(
       "prepare_media failed path=/v/a.mkv",
     );

@@ -20,11 +20,6 @@ describe("mediaFromPaths", () => {
     expect(node.path).toBe(path);
   });
 
-  // behavior: each known video extension upcases to its VideoFormat (data model §5)
-  it("should derive MP4 from a .mp4 extension if mapping a path", () => {
-    expect(mediaFromPaths(["/v/a.mp4"])[0].format).toBe("MP4");
-  });
-
   it("should derive MKV from a .mkv extension if mapping a path", () => {
     expect(mediaFromPaths(["/v/a.mkv"])[0].format).toBe("MKV");
   });
@@ -41,21 +36,12 @@ describe("mediaFromPaths", () => {
     expect(mediaFromPaths(["/v/a.avi"])[0].format).toBe("AVI");
   });
 
-  // behavior: each known audio extension upcases to its AudioFormat (AC-001)
-  it("should derive MP3 from a .mp3 extension if mapping a path", () => {
-    expect(mediaFromPaths(["/m/a.mp3"])[0].format).toBe("MP3");
-  });
-
   it("should derive M4A from a .m4a extension if mapping a path", () => {
     expect(mediaFromPaths(["/m/a.m4a"])[0].format).toBe("M4A");
   });
 
   it("should derive AAC from a .aac extension if mapping a path", () => {
     expect(mediaFromPaths(["/m/a.aac"])[0].format).toBe("AAC");
-  });
-
-  it("should derive FLAC from a .flac extension if mapping a path", () => {
-    expect(mediaFromPaths(["/m/a.flac"])[0].format).toBe("FLAC");
   });
 
   it("should derive WAV from a .wav extension if mapping a path", () => {

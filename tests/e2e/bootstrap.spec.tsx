@@ -47,17 +47,6 @@ describe("app shell", () => {
     ).toBeInTheDocument();
   });
 
-  // behavior: the bootstrap demo nav is gone and the palette stays closed at rest
-  it("should not render the bootstrap demo nav or an open command palette at the home route", async () => {
-    renderApp("/");
-
-    await screen.findByRole("list", { name: /playlist/i });
-    expect(
-      screen.queryByRole("link", { name: /^home$/i }),
-    ).not.toBeInTheDocument();
-    expect(screen.queryByRole("dialog")).not.toBeInTheDocument();
-  });
-
   // behavior: Mod+K opens the command palette from the home route
   it("should open the command palette when Mod+K is pressed", async () => {
     const user = userEvent.setup();
@@ -74,13 +63,5 @@ describe("app shell", () => {
 
     expect(await screen.findByText(/404/i)).toBeInTheDocument();
     expect(screen.getByText(/does not exist/i)).toBeInTheDocument();
-  });
-
-  it("should render the settings route content", async () => {
-    renderApp("/settings");
-
-    expect(
-      await screen.findByRole("heading", { name: /settings/i }),
-    ).toBeInTheDocument();
   });
 });

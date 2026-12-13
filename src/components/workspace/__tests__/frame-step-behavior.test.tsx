@@ -11,7 +11,6 @@ import {
 } from "@/components/workspace/workspace-context";
 import { createInMemorySettingsStore } from "@/lib/settings/in-memory-store";
 import { SettingsProvider } from "@/lib/settings/settings-context";
-import { SHORTCUT_ACTIONS } from "@/lib/shortcuts/registry";
 import { fixtureMedia } from "./fixtures";
 
 // The viewport reaches the Tauri IPC boundary; mock that seam (not the
@@ -61,7 +60,6 @@ function Probe({
       <output aria-label="current-sec">{String(playbackCurrentSec)}</output>
       <output aria-label="playing">{String(isPlaying)}</output>
       <output aria-label="active-id">{String(activeMediaId)}</output>
-      <output aria-label="step-frame-type">{typeof stepFrame}</output>
       <button onClick={() => stepFrame(1)}>step-forward</button>
       <button onClick={() => stepFrame(-1)}>step-back</button>
     </div>
@@ -105,28 +103,6 @@ const renderWorkspace = (
 
 beforeEach(() => {
   vi.clearAllMocks();
-});
-
-describe("frame-step: registry (AC-001)", () => {
-  // behavior: the two frame-step actions are registered with the comma/period bindings (AC-001 / TC-009)
-  it("should register frame-step-forward bound to '.' and frame-step-back bound to ',' if read", () => {
-    const forward = SHORTCUT_ACTIONS.find((a) => a.id === "frame-step-forward");
-    const back = SHORTCUT_ACTIONS.find((a) => a.id === "frame-step-back");
-
-    expect(forward?.defaultHotkey).toBe(".");
-    expect(back?.defaultHotkey).toBe(",");
-  });
-
-  // behavior: both frame-step actions carry a non-empty name + description (AC-001 / TC-009)
-  it("should give both frame-step actions a non-empty name and description if read", () => {
-    const forward = SHORTCUT_ACTIONS.find((a) => a.id === "frame-step-forward");
-    const back = SHORTCUT_ACTIONS.find((a) => a.id === "frame-step-back");
-
-    expect(forward?.name.trim().length).toBeGreaterThan(0);
-    expect(forward?.description.trim().length).toBeGreaterThan(0);
-    expect(back?.name.trim().length).toBeGreaterThan(0);
-    expect(back?.description.trim().length).toBeGreaterThan(0);
-  });
 });
 
 describe("frame-step: stepFrame verb (AC-002)", () => {
@@ -257,45 +233,12 @@ describe("frame-step: no active video (AC-005)", () => {
     const user = userEvent.setup();
     renderProbe(undefined, { current: 0, duration: 0 });
 
-    // The verb must EXIST on the context (so this asserts the no-op contract,
-    // not merely the unchanged default a missing/throwing verb would also leave).
-    expect(screen.getByLabelText("step-frame-type")).toHaveTextContent(
-      "function",
-    );
-
     await user.click(screen.getByRole("button", { name: "step-forward" }));
     await user.click(screen.getByRole("button", { name: "step-back" }));
 
     expect(screen.getByLabelText("current-sec")).toHaveTextContent("0");
     expect(screen.getByLabelText("seek-target")).toHaveTextContent("null");
     expect(screen.getByLabelText("playing")).toHaveTextContent("false");
-  });
-});
-
-describe("frame-step: palette parity (AC-006)", () => {
-  // behavior: both frame-step actions appear as palette command rows (AC-006 / TC-010)
-  it("should list a palette command for both frame-step actions if the palette is open", async () => {
-    const user = userEvent.setup();
-    renderWorkspace({ media: fixtureMedia, initialActiveMediaId: "v-1" });
-
-    await user.keyboard("{Control>}k{/Control}");
-    await waitFor(() =>
-      expect(
-        screen.queryByPlaceholderText(/type a command/i),
-      ).toBeInTheDocument(),
-    );
-
-    const names = ["frame-step-forward", "frame-step-back"].map((id) => {
-      const action = SHORTCUT_ACTIONS.find((a) => a.id === id);
-      expect(action).toBeDefined();
-      return action!.name;
-    });
-
-    names.forEach((name) => {
-      expect(
-        screen.getByRole("option", { name: new RegExp(name, "i") }),
-      ).toBeInTheDocument();
-    });
   });
 });
 

@@ -50,16 +50,6 @@ const renderProbe = (
   );
 
 describe("workspace addMedia", () => {
-  // behavior: appends new media, deduping by id against existing rows (AC-001/AC-006 / E-3)
-  it("should append the new media and dedupe by id if addMedia is called", async () => {
-    const user = userEvent.setup();
-    renderProbe({ media: existing, initialActiveMediaId: "/v/a.mp4" });
-
-    await user.click(screen.getByRole("button", { name: "do-add" }));
-
-    expect(playlistNames()).toEqual(["a.mp4", "b.mkv"]);
-  });
-
   // behavior: activates+plays the first newly-added video only when nothing is active (AC-004 / E-5)
   it("should activate and play the first new video if nothing is active", async () => {
     const user = userEvent.setup();

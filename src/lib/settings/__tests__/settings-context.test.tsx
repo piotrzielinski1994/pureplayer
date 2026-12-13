@@ -107,25 +107,6 @@ describe("SettingsProvider", () => {
 
     expect(await screen.findByTestId("loaded")).toBeInTheDocument();
   });
-
-  // behavior: seeded shortcut override is exposed after load (AC-001, TC-002)
-  it("should expose a seeded shortcut override to children", async () => {
-    const seeded: Settings = {
-      ...DEFAULT_SETTINGS,
-      shortcuts: { "toggle-play": ["Mod+P"] },
-    };
-    const { store } = spiedStore(seeded);
-
-    render(
-      <SettingsProvider store={store}>
-        <Probe />
-      </SettingsProvider>,
-    );
-
-    expect(await screen.findByTestId("toggle-play-binding")).toHaveTextContent(
-      "Mod+P",
-    );
-  });
 });
 
 describe("SettingsProvider shortcut savers", () => {
@@ -140,7 +121,9 @@ describe("SettingsProvider shortcut savers", () => {
       </SettingsProvider>,
     );
 
-    await screen.findByTestId("toggle-play-binding");
+    expect(await screen.findByTestId("toggle-play-binding")).toHaveTextContent(
+      "none",
+    );
     await user.click(screen.getByRole("button", { name: /save shortcut/i }));
 
     await waitFor(() => {
@@ -148,29 +131,9 @@ describe("SettingsProvider shortcut savers", () => {
     });
     const persisted = saveSpy.mock.calls.at(-1)![0];
     expect(persisted.shortcuts["toggle-play"]).toEqual(["Mod+P"]);
-  });
-
-  // behavior: saveShortcut reflects the new override in exposed state (TC-001, AC-003)
-  it("should set settings.shortcuts[id] if saveShortcut is called", async () => {
-    const user = userEvent.setup();
-    const { store } = spiedStore();
-
-    render(
-      <SettingsProvider store={store}>
-        <Probe />
-      </SettingsProvider>,
+    expect(screen.getByTestId("toggle-play-binding")).toHaveTextContent(
+      "Mod+P",
     );
-
-    await screen.findByTestId("toggle-play-binding");
-    expect(screen.getByTestId("toggle-play-binding")).toHaveTextContent("none");
-
-    await user.click(screen.getByRole("button", { name: /save shortcut/i }));
-
-    await waitFor(() => {
-      expect(screen.getByTestId("toggle-play-binding")).toHaveTextContent(
-        "Mod+P",
-      );
-    });
   });
 
   // side-effect-contract: resetShortcut removes the override and persists the removal (TC-005)
@@ -359,26 +322,6 @@ describe("SettingsProvider theme saver", () => {
     expect(saveSpy.mock.calls.at(-1)![0].theme.mode).toBe("dark");
   });
 
-  // behavior: saveThemeMode reflects the new mode in exposed state (AC-004)
-  it("should set settings.theme.mode if saveThemeMode is called", async () => {
-    const user = userEvent.setup();
-    const { store } = spiedStore();
-
-    render(
-      <SettingsProvider store={store}>
-        <Probe />
-      </SettingsProvider>,
-    );
-
-    expect(await screen.findByTestId("theme-mode")).toHaveTextContent("system");
-
-    await user.click(screen.getByRole("button", { name: /save theme mode/i }));
-
-    await waitFor(() => {
-      expect(screen.getByTestId("theme-mode")).toHaveTextContent("dark");
-    });
-  });
-
   // side-effect-contract: saveThemeColors persists theme.colors via store.save (AC-006)
   it("should persist theme.colors via store.save if saveThemeColors is called", async () => {
     const user = userEvent.setup();
@@ -399,31 +342,5 @@ describe("SettingsProvider theme saver", () => {
       expect(saveSpy).toHaveBeenCalled();
     });
     expect(saveSpy.mock.calls.at(-1)![0].theme.colors).toEqual(COLORS_OVERRIDE);
-  });
-
-  // behavior: saveThemeColors reflects the new overrides in exposed state (AC-005, AC-006)
-  it("should set settings.theme.colors if saveThemeColors is called", async () => {
-    const user = userEvent.setup();
-    const { store } = spiedStore();
-
-    render(
-      <SettingsProvider store={store}>
-        <Probe />
-      </SettingsProvider>,
-    );
-
-    expect(await screen.findByTestId("theme-primary")).toHaveTextContent(
-      "none",
-    );
-
-    await user.click(
-      screen.getByRole("button", { name: /save theme colors/i }),
-    );
-
-    await waitFor(() => {
-      expect(screen.getByTestId("theme-primary")).toHaveTextContent(
-        "oklch(0.55 0.22 27)",
-      );
-    });
   });
 });

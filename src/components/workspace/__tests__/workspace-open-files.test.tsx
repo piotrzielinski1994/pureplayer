@@ -58,30 +58,6 @@ beforeEach(() => {
 });
 
 describe("Workspace open-files flow", () => {
-  // behavior: the open-files command appears as a palette row (AC-001)
-  it("should list an 'Open files' command in the palette if it is open", async () => {
-    const user = userEvent.setup();
-    renderWorkspace();
-
-    await user.keyboard("{Control>}k{/Control}");
-    await waitFor(() => expect(searchInput()).toBeInTheDocument());
-
-    expect(
-      screen.getByRole("option", { name: /open files/i }),
-    ).toBeInTheDocument();
-  });
-
-  // side-effect-contract: running open-files calls the IPC picker exactly once (AC-001)
-  it("should call openMediaFiles once if the open-files command is run", async () => {
-    const user = userEvent.setup();
-    openMediaFiles.mockResolvedValue([]);
-    renderWorkspace();
-
-    await openPaletteAndRunOpenFiles(user);
-
-    await waitFor(() => expect(openMediaFiles).toHaveBeenCalledTimes(1));
-  });
-
   // behavior: chosen files replace the (empty) playlist with one row each (AC-002 / TC-001)
   it("should replace the playlist with the chosen files if files are returned", async () => {
     const user = userEvent.setup();

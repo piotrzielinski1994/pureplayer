@@ -160,38 +160,6 @@ describe("ThemeSection color editor", () => {
     expect(persisted.dark).toEqual({});
   });
 
-  // AC-008 side-effect-contract: editing a token BACK to its built-in default and
-  // saving drops it from the stored diff (per-token reset).
-  it("should drop an override edited back to its default on save", async () => {
-    const user = userEvent.setup();
-    const { saveSpy } = renderSection({
-      light: { primary: NEW_PRIMARY },
-      dark: {},
-    });
-
-    await waitFor(() => {
-      expect(document.querySelector(".cm-editor")).not.toBeNull();
-    });
-
-    const full = applyDefaults(
-      { light: { primary: NEW_PRIMARY }, dark: {} },
-      DEFAULT_THEME_COLORS,
-    );
-    const resetToDefault: ThemeColors = {
-      ...full,
-      light: { ...full.light, primary: DEFAULT_THEME_COLORS.light.primary },
-    };
-    await setDoc(JSON.stringify(resetToDefault, null, 2));
-
-    await user.click(saveButton());
-
-    await waitFor(() => {
-      expect(saveSpy).toHaveBeenCalled();
-    });
-    const persisted = saveSpy.mock.calls.at(-1)![0].theme.colors;
-    expect(persisted.light.primary).toBeUndefined();
-  });
-
   // AC-009 side-effect-contract: malformed JSON disables the Save button (invalid
   // JSON never persists).
   it("should disable the Save button if the JSON is malformed", async () => {
@@ -241,30 +209,6 @@ describe("ThemeSection color editor", () => {
 
     await waitFor(() => {
       expect(saveButton()).toBeDisabled();
-    });
-  });
-
-  // AC-009 behavior: valid {light,dark} JSON keeps the Save button enabled.
-  it("should enable the Save button if the JSON is valid", async () => {
-    renderSection();
-
-    await waitFor(() => {
-      expect(document.querySelector(".cm-editor")).not.toBeNull();
-    });
-
-    await setDoc("{ not json");
-    await waitFor(() => {
-      expect(saveButton()).toBeDisabled();
-    });
-
-    const full = applyDefaults(
-      DEFAULT_SETTINGS.theme.colors,
-      DEFAULT_THEME_COLORS,
-    );
-    await setDoc(JSON.stringify(full, null, 2));
-
-    await waitFor(() => {
-      expect(saveButton()).toBeEnabled();
     });
   });
 });

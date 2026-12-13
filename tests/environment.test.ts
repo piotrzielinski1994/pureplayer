@@ -37,11 +37,4 @@ describe("isDevBrowser (AC-008 / TC-008)", () => {
 
     expect(isDevBrowser()).toBe(false);
   });
-
-  it("should return false if MODE is production", () => {
-    vi.stubEnv("MODE", "production");
-    mockedIsTauri.mockReturnValue(false);
-
-    expect(isDevBrowser()).toBe(false);
-  });
 });

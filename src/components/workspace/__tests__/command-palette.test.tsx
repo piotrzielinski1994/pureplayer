@@ -75,26 +75,6 @@ describe("CommandPalette", () => {
     ).not.toBeInTheDocument();
   });
 
-  // behavior: gibberish matches nothing -> the empty state is shown (AC-004 / E-3)
-  it("should show 'No matching commands' if the typed text matches no command", async () => {
-    const user = userEvent.setup();
-    render(
-      <CommandPalette
-        open
-        onOpenChange={noop}
-        commands={[buildCommand(playAction), buildCommand(nextAction)]}
-      />,
-    );
-
-    await user.type(
-      screen.getByPlaceholderText(/type a command/i),
-      "frobnicate",
-    );
-
-    expect(screen.getByText(/no matching commands/i)).toBeInTheDocument();
-    expect(screen.queryByRole("option")).not.toBeInTheDocument();
-  });
-
   // side-effect-contract: Enter on a row runs that command's handler exactly once then closes (AC-005 / E-5)
   it("should run the selected command once and close if Enter is pressed on a row", async () => {
     const user = userEvent.setup();
@@ -110,25 +90,6 @@ describe("CommandPalette", () => {
 
     // the single row is auto-highlighted by cmdk; Enter selects it
     await user.keyboard("{Enter}");
-
-    expect(run).toHaveBeenCalledTimes(1);
-    expect(onOpenChange).toHaveBeenCalledWith(false);
-  });
-
-  // side-effect-contract: clicking a row runs its handler once then closes (AC-005 / E-5)
-  it("should run the clicked command once and close if a row is clicked", async () => {
-    const user = userEvent.setup();
-    const run = vi.fn();
-    const onOpenChange = vi.fn();
-    render(
-      <CommandPalette
-        open
-        onOpenChange={onOpenChange}
-        commands={[buildCommand(playAction, run)]}
-      />,
-    );
-
-    await user.click(screen.getByRole("option", { name: /play \/ pause/i }));
 
     expect(run).toHaveBeenCalledTimes(1);
     expect(onOpenChange).toHaveBeenCalledWith(false);

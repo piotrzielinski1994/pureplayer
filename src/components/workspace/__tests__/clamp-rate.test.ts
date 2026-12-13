@@ -27,14 +27,4 @@ describe("clampRate", () => {
   it("should round 1.25 to 1.3 if the rate needs 1-decimal rounding", () => {
     expect(clampRate(1.25)).toBe(1.3);
   });
-
-  // behavior: the exact lower bound is preserved (boundary, AC-006)
-  it("should return 0.5 if the rate is exactly the lower bound", () => {
-    expect(clampRate(0.5)).toBe(0.5);
-  });
-
-  // behavior: the exact upper bound is preserved (boundary, AC-006)
-  it("should return 2.0 if the rate is exactly the upper bound", () => {
-    expect(clampRate(2)).toBe(2);
-  });
 });

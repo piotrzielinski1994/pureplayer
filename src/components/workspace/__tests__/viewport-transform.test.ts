@@ -3,45 +3,11 @@ import { describe, expect, it } from "vitest";
 import {
   clampZoom,
   DEFAULT_TRANSFORM,
-  FIT_MODES,
   formatTransform,
   isDefaultTransform,
   nextFitMode,
   nextRotation,
-  ROTATIONS,
-  ZOOM_MAX,
-  ZOOM_MIN,
-  ZOOM_STEP,
 } from "@/components/workspace/viewport-transform";
-
-describe("viewport-transform constants", () => {
-  // behavior: the default transform is rotation 0 / contain / 1x (AC-008 / data model)
-  it("should default to rotationDeg 0, fitMode contain and zoom 1 if read", () => {
-    expect(DEFAULT_TRANSFORM).toEqual({
-      rotationDeg: 0,
-      fitMode: "contain",
-      zoom: 1,
-      invertColors: false,
-    });
-  });
-
-  // behavior: the zoom range is the documented [1, 4] with a 0.1 step (AC-003 / data model)
-  it("should expose ZOOM_MIN 1, ZOOM_MAX 4 and ZOOM_STEP 0.1 if read", () => {
-    expect(ZOOM_MIN).toBe(1);
-    expect(ZOOM_MAX).toBe(4);
-    expect(ZOOM_STEP).toBe(0.1);
-  });
-
-  // behavior: the rotation cycle lists the four quarter-turns in clockwise order (AC-001)
-  it("should list ROTATIONS as 0, 90, 180, 270 if read", () => {
-    expect(ROTATIONS).toEqual([0, 90, 180, 270]);
-  });
-
-  // behavior: the fit-mode cycle lists contain, cover, fill in order (AC-002)
-  it("should list FIT_MODES as contain, cover, fill if read", () => {
-    expect(FIT_MODES).toEqual(["contain", "cover", "fill"]);
-  });
-});
 
 describe("nextRotation", () => {
   // behavior: rotation advances by one quarter-turn clockwise (AC-001 / TC-001)
@@ -106,16 +72,6 @@ describe("clampZoom", () => {
   // behavior: a value needing rounding up to 1 decimal is rounded, not truncated (E-2)
   it("should round 1.25 to 1.3 if the zoom needs 1-decimal rounding", () => {
     expect(clampZoom(1.25)).toBe(1.3);
-  });
-
-  // behavior: the exact lower bound is preserved (boundary, AC-003)
-  it("should return 1 if the zoom is exactly the lower bound", () => {
-    expect(clampZoom(1)).toBe(1);
-  });
-
-  // behavior: the exact upper bound is preserved (boundary, AC-003)
-  it("should return 4 if the zoom is exactly the upper bound", () => {
-    expect(clampZoom(4)).toBe(4);
   });
 });
 

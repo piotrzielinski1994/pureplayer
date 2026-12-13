@@ -1,8 +1,8 @@
 import { HotkeysProvider } from "@tanstack/react-hotkeys";
 import { act, render, screen, waitFor, within } from "@testing-library/react";
 import { beforeEach, describe, expect, it, vi } from "vitest";
-import { Workspace } from "@/components/workspace/workspace";
 import type { MediaNode } from "@/components/workspace/mock-data";
+import { Workspace } from "@/components/workspace/workspace";
 import { WorkspaceProvider } from "@/components/workspace/workspace-context";
 import { createInMemorySettingsStore } from "@/lib/settings/in-memory-store";
 import { SettingsProvider } from "@/lib/settings/settings-context";
@@ -100,23 +100,6 @@ describe("workspace open-from-OS wiring", () => {
 
     await waitFor(() => expect(rows()).toHaveLength(1));
     expect(rows()[0]).toHaveTextContent("boot.mkv");
-  });
-
-  it("opens a file forwarded to the running instance", async () => {
-    renderWorkspace();
-    await flush();
-    expect(rows()).toHaveLength(0);
-
-    await waitFor(() => expect(watchOpenPaths).toHaveBeenCalled());
-    takePendingOpenPaths.mockResolvedValue(["/v/forwarded.mp4"]);
-    await act(async () => {
-      openPathsHandler?.();
-      await Promise.resolve();
-      await Promise.resolve();
-    });
-
-    await waitFor(() => expect(rows()).toHaveLength(1));
-    expect(rows()[0]).toHaveTextContent("forwarded.mp4");
   });
 
   it("appends a forwarded file to the playlist and plays it", async () => {

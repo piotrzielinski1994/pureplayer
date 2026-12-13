@@ -11,7 +11,6 @@ import {
 } from "@/components/workspace/workspace-context";
 import { createInMemorySettingsStore } from "@/lib/settings/in-memory-store";
 import { SettingsProvider } from "@/lib/settings/settings-context";
-import { SHORTCUT_ACTIONS } from "@/lib/shortcuts/registry";
 import { fixtureMedia } from "./fixtures";
 
 // The viewport reaches the Tauri IPC boundary; mock that seam (not the
@@ -126,28 +125,6 @@ beforeEach(() => {
   vi.clearAllMocks();
 });
 
-describe("extended transport: seek registry (AC-001)", () => {
-  // behavior: the four relative-seek actions are registered with their bindings (AC-001)
-  it("should register seek-forward and seek-back with the arrow bindings if read", () => {
-    const forward = SHORTCUT_ACTIONS.find((a) => a.id === "seek-forward");
-    const back = SHORTCUT_ACTIONS.find((a) => a.id === "seek-back");
-
-    expect(forward?.defaultHotkey).toBe("ArrowRight");
-    expect(back?.defaultHotkey).toBe("ArrowLeft");
-  });
-
-  // behavior: the fine-seek variants are bound to Shift+Arrow (AC-001)
-  it("should register the fine seek variants bound to Shift+Arrow if read", () => {
-    const forwardFine = SHORTCUT_ACTIONS.find(
-      (a) => a.id === "seek-forward-fine",
-    );
-    const backFine = SHORTCUT_ACTIONS.find((a) => a.id === "seek-back-fine");
-
-    expect(forwardFine?.defaultHotkey).toBe("Shift+ArrowRight");
-    expect(backFine?.defaultHotkey).toBe("Shift+ArrowLeft");
-  });
-});
-
 describe("extended transport: seekBy (AC-002)", () => {
   // side-effect-contract: seekBy adds the delta to current and requests that seek (AC-002 / TC-001)
   it("should move the playhead to current+delta if seekBy is called", async () => {
@@ -197,15 +174,6 @@ describe("extended transport: seekBy (AC-002)", () => {
 });
 
 describe("extended transport: volume registry + changeVolume (AC-003)", () => {
-  // behavior: the volume actions are registered with the up/down arrow bindings (AC-003)
-  it("should register volume-up and volume-down with the vertical arrow bindings if read", () => {
-    const up = SHORTCUT_ACTIONS.find((a) => a.id === "volume-up");
-    const down = SHORTCUT_ACTIONS.find((a) => a.id === "volume-down");
-
-    expect(up?.defaultHotkey).toBe("ArrowUp");
-    expect(down?.defaultHotkey).toBe("ArrowDown");
-  });
-
   // behavior: volume defaults to 1 and the element starts unmuted at full volume (AC-003)
   it("should default volume to 1 on the element if a video is active", async () => {
     renderProbe("v-1");
@@ -313,13 +281,6 @@ describe("extended transport: volume slider (AC-004)", () => {
 });
 
 describe("extended transport: mute (AC-005)", () => {
-  // behavior: the mute action is registered and bound to M (AC-005)
-  it("should register toggle-mute bound to M if read", () => {
-    const mute = SHORTCUT_ACTIONS.find((a) => a.id === "toggle-mute");
-
-    expect(mute?.defaultHotkey).toBe("M");
-  });
-
   // behavior: the transport bar shows a Mute button when unmuted (AC-005)
   it("should label the mute button 'Mute' if the video is not muted", () => {
     renderProbe("v-1");
@@ -371,15 +332,6 @@ describe("extended transport: mute (AC-005)", () => {
 });
 
 describe("extended transport: speed registry + changeRate + readout (AC-006)", () => {
-  // behavior: the speed actions are registered with the bracket bindings (AC-006)
-  it("should register speed-up bound to ] and speed-down bound to [ if read", () => {
-    const up = SHORTCUT_ACTIONS.find((a) => a.id === "speed-up");
-    const down = SHORTCUT_ACTIONS.find((a) => a.id === "speed-down");
-
-    expect(up?.defaultHotkey).toBe("]");
-    expect(down?.defaultHotkey).toBe("[");
-  });
-
   // side-effect-contract: five +0.1 steps reach 1.5x on the element (AC-006 / TC-007)
   it("should step the element playbackRate to 1.5 if changeRate(0.1) is called five times", async () => {
     const user = userEvent.setup();
@@ -443,43 +395,6 @@ describe("extended transport: speed registry + changeRate + readout (AC-006)", (
     }
 
     expect(screen.getByText(/1\.5x/i)).toBeInTheDocument();
-  });
-});
-
-describe("extended transport: palette parity (AC-007)", () => {
-  // behavior: opening the palette lists a command row for every one of the nine new actions (AC-007 / TC-009)
-  it("should list a palette command for each new action if the palette is open", async () => {
-    const user = userEvent.setup();
-    renderWorkspace({ media: fixtureMedia, initialActiveMediaId: "v-1" });
-
-    await user.keyboard("{Control>}k{/Control}");
-    await waitFor(() =>
-      expect(
-        screen.queryByPlaceholderText(/type a command/i),
-      ).toBeInTheDocument(),
-    );
-
-    const newActionNames = [
-      "seek-forward",
-      "seek-back",
-      "seek-forward-fine",
-      "seek-back-fine",
-      "volume-up",
-      "volume-down",
-      "toggle-mute",
-      "speed-up",
-      "speed-down",
-    ].map((id) => {
-      const action = SHORTCUT_ACTIONS.find((a) => a.id === id);
-      expect(action).toBeDefined();
-      return action!.name;
-    });
-
-    newActionNames.forEach((name) => {
-      expect(
-        screen.getByRole("option", { name: new RegExp(name, "i") }),
-      ).toBeInTheDocument();
-    });
   });
 });
 

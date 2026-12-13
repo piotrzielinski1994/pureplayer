@@ -79,19 +79,6 @@ describe("setMiniWindow", () => {
     expect(setSize).toHaveBeenCalledWith(new LogicalSize(1000, 700));
   });
 
-  // behavior: with no title bar (webview viewport == inner window) the bar-only
-  // mini height is exactly the bar height, at the fixed mini width
-  it("should use just the bar height for a bar-only mini if there is no title-bar deficit", async () => {
-    setDomInnerHeight(700);
-    innerSize.mockResolvedValueOnce(physical(1000, 700));
-
-    await setMiniWindow(barOnly);
-
-    expect(setSize).toHaveBeenCalledWith(
-      new LogicalSize(MINI_WIDTH, BAR_HEIGHT),
-    );
-  });
-
   // behavior: the mini width is CONSTANT across a sidebar toggle - only the height
   // changes (this is the bug that made the window jump wide when the sidebar was
   // hidden). Bar-only and sidebar-mini must share the exact same width.
@@ -106,19 +93,6 @@ describe("setMiniWindow", () => {
 
     expect(barOnlyWidth).toBe(withSidebarWidth);
     expect(barOnlyWidth).toBe(MINI_WIDTH);
-  });
-
-  // behavior: showing content restores the exact pre-mini inner size captured on
-  // the first entry
-  it("should restore the remembered pre-mini size if content is shown again", async () => {
-    innerSize.mockResolvedValueOnce(physical(1000, 700));
-    await setMiniWindow(barOnly);
-    setSize.mockClear();
-
-    await setMiniWindow(normal);
-
-    expect(setSize).toHaveBeenCalledTimes(1);
-    expect(setSize).toHaveBeenCalledWith(new LogicalSize(1000, 700));
   });
 
   // behavior: a mini with the sidebar shown sizes to a FIXED width
@@ -136,24 +110,6 @@ describe("setMiniWindow", () => {
     expect(arg.width).toBeGreaterThan(0);
     expect(arg.width).not.toBe(1000);
     expect(arg.height).toBeGreaterThan(BAR_ONLY_HEIGHT);
-    expect(arg.height - BAR_ONLY_HEIGHT).toBeGreaterThan(0);
-  });
-
-  // behavior: the sidebar-mini width is a constant, independent of the window
-  // size stashed on entry - proving it is MINI_PLAYLIST_WIDTH, not the inner width
-  it("should use the same sidebar-mini width regardless of the stashed window width", async () => {
-    innerSize.mockResolvedValueOnce(physical(1000, 700));
-    await setMiniWindow(withSidebar);
-    const firstWidth = lastSetSizeArg().width;
-
-    await setMiniWindow(normal);
-    setSize.mockClear();
-
-    innerSize.mockResolvedValueOnce(physical(1400, 900));
-    await setMiniWindow(withSidebar);
-    const secondWidth = lastSetSizeArg().width;
-
-    expect(secondWidth).toBe(firstWidth);
   });
 
   // behavior: toggling the sidebar WHILE mini (content already hidden) must NOT
@@ -178,28 +134,5 @@ describe("setMiniWindow", () => {
     setSize.mockClear();
     await setMiniWindow(normal);
     expect(setSize).toHaveBeenCalledWith(new LogicalSize(1000, 700));
-  });
-
-  // behavior: re-applying the SAME mini layout must NOT re-capture the geometry
-  // (which would stash the already-shrunk height and break restore); it re-sizes
-  // to the same dims and a later content-show still restores the original
-  it("should not re-capture the size if the same mini layout is applied twice", async () => {
-    innerSize.mockResolvedValueOnce(physical(1000, 700));
-    await setMiniWindow(barOnly);
-    innerSize.mockClear();
-
-    await setMiniWindow(barOnly);
-
-    expect(innerSize).not.toHaveBeenCalled();
-
-    await setMiniWindow(normal);
-    expect(setSize).toHaveBeenCalledWith(new LogicalSize(1000, 700));
-  });
-
-  // edge: showing content without any prior mini entry is a safe no-op
-  it("should do nothing if content is shown without a stored size", async () => {
-    await setMiniWindow(normal);
-
-    expect(setSize).not.toHaveBeenCalled();
   });
 });

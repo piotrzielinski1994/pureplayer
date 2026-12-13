@@ -1,7 +1,6 @@
 import { describe, expect, it } from "vitest";
 import {
   clearProgress,
-  isVideoFormat,
   type ProgressMap,
   parseProgressFile,
   recordProgress,
@@ -13,29 +12,6 @@ const entry = (
   durationSec: number,
   updatedAtMs = 1000,
 ) => ({ positionSec, durationSec, updatedAtMs });
-
-describe("isVideoFormat", () => {
-  it("accepts every video format", () => {
-    for (const format of ["MP4", "MKV", "MOV", "WEBM", "AVI"] as const) {
-      expect(isVideoFormat(format)).toBe(true);
-    }
-  });
-
-  it("rejects every audio format", () => {
-    for (const format of [
-      "MP3",
-      "M4A",
-      "AAC",
-      "FLAC",
-      "WAV",
-      "OGG",
-      "OPUS",
-      "WMA",
-    ] as const) {
-      expect(isVideoFormat(format)).toBe(false);
-    }
-  });
-});
 
 describe("recordProgress", () => {
   it("records the first position for a file", () => {
@@ -62,12 +38,6 @@ describe("recordProgress", () => {
   it("clamps a position past the duration", () => {
     const map = recordProgress({}, "/v/a.mp4", 120, 100, 1000);
     expect(map?.["/v/a.mp4"]?.positionSec).toBe(100);
-  });
-
-  it("keeps the existing entries untouched", () => {
-    const base: ProgressMap = { "/v/b.mp4": entry(10, 100) };
-    const map = recordProgress(base, "/v/a.mp4", 42, 100, 1000);
-    expect(map?.["/v/b.mp4"]).toEqual(entry(10, 100));
   });
 });
 

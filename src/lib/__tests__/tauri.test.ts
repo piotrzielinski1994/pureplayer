@@ -43,7 +43,7 @@ describe("openMediaFiles", () => {
     await expect(openMediaFiles()).resolves.toEqual([]);
   });
 
-  // side-effect-contract: the dialog opens with multiple selection enabled (AC-001)
+  // side-effect-contract: the dialog opens with multiple selection and video + audio filters (AC-001)
   it("should open the dialog with multiple selection enabled if called", async () => {
     open.mockResolvedValue([]);
 
@@ -52,6 +52,12 @@ describe("openMediaFiles", () => {
     expect(open).toHaveBeenCalledTimes(1);
     expect(open).toHaveBeenCalledWith(
       expect.objectContaining({ multiple: true }),
+    );
+    const { filters } = open.mock.calls[0][0] as {
+      filters: { extensions: string[] }[];
+    };
+    expect(filters.flatMap((f) => f.extensions)).toEqual(
+      expect.arrayContaining(["mp4", "mkv", "mp3", "flac"]),
     );
   });
 });

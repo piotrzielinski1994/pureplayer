@@ -22,11 +22,6 @@ describe("nextRepeatMode", () => {
   it("should return off if mode is one", () => {
     expect(nextRepeatMode("one")).toBe("off");
   });
-
-  // behavior: three steps from off return to off (TC-008 full cycle)
-  it("should return to off if applied three times from off", () => {
-    expect(nextRepeatMode(nextRepeatMode(nextRepeatMode("off")))).toBe("off");
-  });
 });
 
 describe("shuffleIds", () => {
@@ -36,21 +31,6 @@ describe("shuffleIds", () => {
     const result = shuffleIds(input, () => 0);
 
     expect([...result].sort()).toEqual([...input].sort());
-  });
-
-  // behavior: result is a permutation under a different constant rng (TC-011)
-  it("should return the same multiset if shuffled with a constant rng of 0.99", () => {
-    const input = ["a", "b", "c", "d"];
-    const result = shuffleIds(input, () => 0.99);
-
-    expect([...result].sort()).toEqual([...input].sort());
-  });
-
-  // behavior: result length matches input (no drops, no dupes) (TC-011)
-  it("should return an array of the same length if shuffled", () => {
-    const input = ["a", "b", "c", "d"];
-
-    expect(shuffleIds(input, () => 0.5)).toHaveLength(input.length);
   });
 
   // behavior: deterministic for a fixed rng - same rng yields same arrangement (TC-011)

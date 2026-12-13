@@ -9,12 +9,10 @@ export type ViewportTransform = {
   invertColors?: boolean;
 };
 
-export const ROTATIONS: readonly Rotation[] = [0, 90, 180, 270];
 export const FIT_MODES: readonly FitMode[] = ["contain", "cover", "fill"];
 
 export const ZOOM_MIN = 1;
 export const ZOOM_MAX = 4;
-export const ZOOM_STEP = 0.1;
 
 export const DEFAULT_TRANSFORM: ViewportTransform = {
   rotationDeg: 0,

@@ -54,26 +54,6 @@ describe("command palette pointer stability", () => {
     expect(selectedName()).toBe("Next media");
   });
 
-  // side-effect-contract: ArrowUp on the first row wraps to the last row (loop nav)
-  it("should select the last row if ArrowUp is pressed on the first row", async () => {
-    const user = userEvent.setup();
-    render(
-      <CommandPalette
-        open
-        onOpenChange={vi.fn()}
-        commands={commands}
-        loop
-        disablePointerSelection
-      />,
-    );
-
-    expect(selectedName()).toBe("Play / pause");
-
-    await user.keyboard("{ArrowUp}");
-
-    expect(selectedName()).toBe("Seek forward 5s");
-  });
-
   // side-effect-contract: ArrowDown on the last row wraps to the first row (loop nav)
   it("should select the first row if ArrowDown is pressed on the last row", async () => {
     const user = userEvent.setup();

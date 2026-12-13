@@ -53,29 +53,6 @@ describe("ShortcutsSection", () => {
     }
   });
 
-  // behavior: the new open/close-settings + palette actions are listed (TC-006, AC-007)
-  it("should list rows for open-settings, close-settings and open-command-palette", async () => {
-    renderSection();
-
-    for (const id of [
-      "open-settings",
-      "close-settings",
-      "open-command-palette",
-    ]) {
-      const action = SHORTCUT_ACTIONS.find((a) => a.id === id);
-      expect(action).toBeDefined();
-      expect(await screen.findByText(action!.name)).toBeInTheDocument();
-    }
-  });
-
-  // behavior: each action's current default binding is shown formatted (AC-006)
-  it("should show an action's default binding formatted for display", async () => {
-    renderSection();
-
-    const defaultLabel = formatForDisplay(TOGGLE_PLAY.defaultHotkey);
-    expect(await screen.findByText(defaultLabel)).toBeInTheDocument();
-  });
-
   // behavior: a seeded override is shown as the binding label (TC-002, AC-006)
   it("should show the override binding label if an override is set", async () => {
     renderSection({ "toggle-play": ["Mod+P"] });

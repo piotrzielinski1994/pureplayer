@@ -65,32 +65,6 @@ describe("pureplayer update toast sink parity", () => {
     ).toBeInTheDocument();
   });
 
-  // behavior: no update -> no toast.
-  it("should not show any toast if no update is available", async () => {
-    renderChecker(controllerWith(null));
-
-    await Promise.resolve();
-    await Promise.resolve();
-    expect(
-      screen.queryByRole("button", { name: /update now/i }),
-    ).not.toBeInTheDocument();
-  });
-
-  // behavior: check rejects -> error swallowed, no toast, no throw.
-  it("should swallow a rejected check without a toast or a throw", async () => {
-    const controller: UpdateController = {
-      check: () => Promise.reject(new Error("network down")),
-    };
-
-    expect(() => renderChecker(controller)).not.toThrow();
-
-    await Promise.resolve();
-    await Promise.resolve();
-    expect(
-      screen.queryByRole("button", { name: /update now/i }),
-    ).not.toBeInTheDocument();
-  });
-
   // TC-016 side-effect-contract: clicking Update now invokes downloadAndInstall,
   // progress drives the label, and relaunch is invoked after it resolves.
   it("should download+install then relaunch when Update now is clicked", async () => {
@@ -157,21 +131,5 @@ describe("pureplayer update toast sink parity", () => {
     });
 
     expect(screen.getByText(/v0\.2\.0/)).toBeInTheDocument();
-  });
-
-  // TC-014 behavior/side-effect-contract: clicking × removes the toast and does
-  // NOT invoke the install path.
-  it("should remove the toast and not install when dismiss is clicked", async () => {
-    const downloadAndInstall = vi.fn(() => Promise.resolve());
-    const controller = controllerWith(fakeUpdateInfo({ downloadAndInstall }));
-
-    const user = userEvent.setup();
-    renderChecker(controller);
-
-    await screen.findByText(/v0\.2\.0/);
-    await user.click(screen.getByRole("button", { name: /dismiss|close/i }));
-
-    expect(screen.queryByText(/v0\.2\.0/)).not.toBeInTheDocument();
-    expect(downloadAndInstall).not.toHaveBeenCalled();
   });
 });

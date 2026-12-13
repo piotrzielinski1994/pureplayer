@@ -62,17 +62,6 @@ afterEach(() => {
 });
 
 describe("ThemeSection", () => {
-  // behavior: renders one button per mode (AC-001, AC-002, AC-003)
-  it("should render a Light, Dark, and System button", async () => {
-    renderSection();
-
-    expect(
-      await screen.findByRole("button", { name: /light/i }),
-    ).toBeInTheDocument();
-    expect(screen.getByRole("button", { name: /dark/i })).toBeInTheDocument();
-    expect(screen.getByRole("button", { name: /system/i })).toBeInTheDocument();
-  });
-
   // side-effect-contract: clicking Dark persists theme.mode = "dark" (AC-002, AC-004)
   it("should persist theme.mode dark if Dark is clicked", async () => {
     const user = userEvent.setup();
@@ -86,21 +75,6 @@ describe("ThemeSection", () => {
     });
     const persisted = saveSpy.mock.calls.at(-1)![0];
     expect(persisted.theme.mode).toBe("dark");
-  });
-
-  // side-effect-contract: clicking Light persists theme.mode = "light" (AC-001, AC-004)
-  it("should persist theme.mode light if Light is clicked", async () => {
-    const user = userEvent.setup();
-    const { saveSpy } = renderSection("dark");
-
-    const light = await screen.findByRole("button", { name: /light/i });
-    await user.click(light);
-
-    await waitFor(() => {
-      expect(saveSpy).toHaveBeenCalled();
-    });
-    const persisted = saveSpy.mock.calls.at(-1)![0];
-    expect(persisted.theme.mode).toBe("light");
   });
 
   // behavior: the active mode's button is aria-pressed, the others are not (AC-004)

@@ -3,7 +3,11 @@ import { beforeEach, describe, expect, it, vi } from "vitest";
 // Capture the native drag-drop handler tauri.ts registers, so a test can fire
 // OS drag events at will. tauri.ts is the SUT.
 type NativeDropPayload =
-  | { type: "enter" | "over"; paths: string[]; position: { x: number; y: number } }
+  | {
+      type: "enter" | "over";
+      paths: string[];
+      position: { x: number; y: number };
+    }
   | { type: "drop"; paths: string[]; position: { x: number; y: number } }
   | { type: "leave" };
 
@@ -30,7 +34,9 @@ vi.mock("@tauri-apps/api/dpi", () => ({
     ) {}
   },
 }));
-vi.mock("@tauri-apps/api/event", () => ({ listen: vi.fn(() => Promise.resolve(() => {})) }));
+vi.mock("@tauri-apps/api/event", () => ({
+  listen: vi.fn(() => Promise.resolve(() => {})),
+}));
 vi.mock("@tauri-apps/api/window", () => ({ getCurrentWindow: vi.fn() }));
 vi.mock("@tauri-apps/plugin-dialog", () => ({ open: vi.fn() }));
 vi.mock("@tauri-apps/plugin-process", () => ({ exit: vi.fn() }));
@@ -73,7 +79,10 @@ describe("watchFileDrop", () => {
     await watchFileDrop(handler);
 
     expect(handler).toHaveBeenCalledTimes(1);
-    expect(handler).toHaveBeenCalledWith({ type: "drop", paths: ["/videos/a.mp4"] });
+    expect(handler).toHaveBeenCalledWith({
+      type: "drop",
+      paths: ["/videos/a.mp4"],
+    });
   });
 
   // behavior: once subscribed, an event goes straight through (no buffering, no

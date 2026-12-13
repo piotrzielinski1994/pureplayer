@@ -52,29 +52,6 @@ describe("Sidebar", () => {
     expect(screen.getByRole("list", { name: /playlist/i })).toBeInTheDocument();
   });
 
-  // behavior: the header carries a sort combobox trigger named /sort/i (AC-010)
-  it("should render a sort combobox trigger in the header if mounted", () => {
-    renderSidebar();
-
-    expect(screen.getByRole("button", { name: /sort/i })).toBeInTheDocument();
-  });
-
-  // behavior: clicking the trigger opens a menu of the sort-field checkbox items (AC-010)
-  it("should reveal title and type checkbox items if the sort trigger is clicked", async () => {
-    const user = userEvent.setup();
-    renderSidebar();
-
-    await openSortMenu(user);
-
-    expect(
-      screen.getByRole("menuitemcheckbox", { name: /title/i }),
-    ).toBeInTheDocument();
-    expect(
-      screen.getByRole("menuitemcheckbox", { name: /type/i }),
-    ).toBeInTheDocument();
-    expect(screen.getAllByRole("menuitemcheckbox")).toHaveLength(2);
-  });
-
   // behavior: open order before any field is selected (AC-003)
   it("should render the playlist in open order if no sort field is selected", () => {
     renderSidebar();

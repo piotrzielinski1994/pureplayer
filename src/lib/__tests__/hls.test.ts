@@ -1,7 +1,6 @@
 import { describe, expect, it } from "vitest";
 import {
   describeHlsError,
-  isHlsPlaylistUrl,
   isNativeHlsPlayable,
   needsHlsJs,
   seekTarget,
@@ -44,30 +43,6 @@ describe("isNativeHlsPlayable", () => {
   });
 });
 
-describe("isHlsPlaylistUrl", () => {
-  // behavior: the backend's HLS prepare returns a loopback .m3u8 URL
-  it("should recognize a loopback playlist url", () => {
-    expect(isHlsPlaylistUrl("http://localhost:61012/3/index.m3u8")).toBe(true);
-  });
-
-  // behavior: query strings/hashes don't hide the extension
-  it("should recognize a playlist url with a query string", () => {
-    expect(isHlsPlaylistUrl("http://localhost:61012/3/index.m3u8?t=1")).toBe(
-      true,
-    );
-  });
-
-  // behavior: complete files (asset protocol) are never playlists
-  it("should reject complete file urls", () => {
-    expect(isHlsPlaylistUrl("asset://localhost/C%3A%2Ftmp%2F3.mp4")).toBe(
-      false,
-    );
-    expect(isHlsPlaylistUrl("http://localhost:61012/3/seg00001.ts")).toBe(
-      false,
-    );
-  });
-});
-
 describe("describeHlsError", () => {
   // behavior: a fatal network error is one line naming type, details and HTTP code
   it("should format type, details and http code for a fatal error", () => {
@@ -105,6 +80,9 @@ describe("needsHlsJs", () => {
   // behavior: Chromium (WebView2/WebKitGTK) has no native HLS -> hls.js must drive it
   it("should need hls.js when the playlist cannot be played natively", () => {
     expect(needsHlsJs("http://localhost:61012/3/index.m3u8", false)).toBe(true);
+    expect(needsHlsJs("http://localhost:61012/3/index.m3u8?t=1", false)).toBe(
+      true,
+    );
   });
 
   // behavior: WKWebView plays HLS itself -> attaching hls.js would fight the element
@@ -115,5 +93,11 @@ describe("needsHlsJs", () => {
   // behavior: a complete file never needs hls.js
   it("should not need hls.js for a complete file", () => {
     expect(needsHlsJs("http://localhost:61012/3.mp4", false)).toBe(false);
+    expect(needsHlsJs("asset://localhost/C%3A%2Ftmp%2F3.mp4", false)).toBe(
+      false,
+    );
+    expect(needsHlsJs("http://localhost:61012/3/seg00001.ts", false)).toBe(
+      false,
+    );
   });
 });

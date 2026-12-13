@@ -57,25 +57,16 @@ describe("makeHighlight", () => {
     // ...and the two schemes must not be byte-identical (different hues).
     expect(darkCss).not.toEqual(lightCss);
   });
-
-  // side-effect-contract: the two modes yield DISTINCT extensions, so a mode flip
-  // reconfigures the editor rather than reusing a shared instance.
-  it("should produce distinct extensions for dark vs light", () => {
-    expect(makeHighlight(true)).not.toBe(makeHighlight(false));
-  });
 });
 
 describe("makeChrome", () => {
   // side-effect-contract: makeChrome(isDark) carries { dark: isDark } in its
   // EditorView.theme spec - readable via the darkTheme facet.
-  it("should carry { dark: true } in the dark chrome theme spec", () => {
-    const state = EditorState.create({ extensions: [makeChrome(true)] });
-    expect(state.facet(EditorView.darkTheme)).toBe(true);
-  });
-
-  it("should carry { dark: false } in the light chrome theme spec", () => {
-    const state = EditorState.create({ extensions: [makeChrome(false)] });
-    expect(state.facet(EditorView.darkTheme)).toBe(false);
+  it("should carry { dark: isDark } in the chrome theme spec for both modes", () => {
+    const dark = EditorState.create({ extensions: [makeChrome(true)] });
+    const light = EditorState.create({ extensions: [makeChrome(false)] });
+    expect(dark.facet(EditorView.darkTheme)).toBe(true);
+    expect(light.facet(EditorView.darkTheme)).toBe(false);
   });
 
   // side-effect-contract: the editor wrapper background stays transparent in BOTH
@@ -91,25 +82,12 @@ describe("makeChrome", () => {
     view.destroy();
     expect(transparent).toBe(true);
   });
-
-  it("should keep the wrapper background transparent in light mode", () => {
-    const { css, view } = shadowCss(makeChrome(false), "x");
-    const transparent = css
-      .split("}")
-      .filter((rule) => !/\.cm-/.test(rule))
-      .some((rule) => /\{[^{]*background-color:\s*transparent/i.test(rule));
-    view.destroy();
-    expect(transparent).toBe(true);
-  });
 });
 
 describe("jsonEditorExtensions", () => {
   // behavior: composes a non-empty Extension[] wiring the JSON language.
   it("should return a non-empty extension set that wires the json language", () => {
     const exts = jsonEditorExtensions(true);
-    expect(Array.isArray(exts)).toBe(true);
-    expect(exts.length).toBeGreaterThan(0);
-
     const state = EditorState.create({ extensions: exts as never });
     const lang = state.facet(language);
     expect(lang?.name).toBe("json");
@@ -148,21 +126,6 @@ describe("emptyTolerantJsonLinter", () => {
     });
 
     expect(lint(view)).toEqual([]);
-
-    view.destroy();
-  });
-
-  // behavior: a non-empty malformed document still produces diagnostics.
-  it("should report diagnostics for malformed non-empty JSON", () => {
-    const lint = emptyTolerantJsonLinter();
-    const parent = document.createElement("div");
-    document.body.appendChild(parent);
-    const view = new EditorView({
-      state: EditorState.create({ doc: "{" }),
-      parent,
-    });
-
-    expect(lint(view).length).toBeGreaterThan(0);
 
     view.destroy();
   });

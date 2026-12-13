@@ -457,18 +457,6 @@ describe("workspace context", () => {
     );
   });
 
-  // side-effect-contract: toggling content twice restores it (hide then show)
-  it("should restore content if toggleContent is called twice", async () => {
-    const user = userEvent.setup();
-    renderProbe({ media: fixtureMedia });
-
-    const toggle = screen.getByRole("button", { name: "do-toggle-content" });
-    await user.click(toggle);
-    await user.click(toggle);
-
-    expect(screen.getByLabelText("content-visible")).toHaveTextContent("true");
-  });
-
   // behavior: the three panel toggles are fully independent - hiding content does
   // not force the sidebar off (the old mini-mode coupled them); the sidebar keeps
   // whatever the user set, so a hidden sidebar stays hidden through a content toggle

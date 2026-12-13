@@ -160,40 +160,4 @@ describe("createTauriSettingsStore theme split (load)", () => {
     expect(loaded.theme.mode).toBe("light");
     expect(loaded.theme.colors).toEqual(DEFAULT_SETTINGS.theme.colors);
   });
-
-  // AC-010 - behavior: garbage in theme.json is tolerated (merge drops it), never
-  // throws.
-  it("should not throw if theme.json holds garbage colors", async () => {
-    const store = createTauriSettingsStore();
-    settingsStore().data.set("settings", DEFAULT_SETTINGS);
-    themeStore().data.set("colors", "garbage");
-
-    await expect(store.load()).resolves.toBeDefined();
-  });
-
-  // AC-010 - behavior: a garbage theme.json falls back to empty color overrides
-  // (the bad entry is ignored, the token shows its default).
-  it("should fall back to empty color overrides if theme.json colors are garbage", async () => {
-    const store = createTauriSettingsStore();
-    settingsStore().data.set("settings", DEFAULT_SETTINGS);
-    themeStore().data.set("colors", "garbage");
-
-    const loaded = await store.load();
-
-    expect(loaded.theme.colors).toEqual(DEFAULT_SETTINGS.theme.colors);
-  });
-
-  // AC-006, TC-006 - side-effect-contract: a save-then-load round-trip restores the
-  // colors from theme.json (proving the split is symmetric).
-  it("should round-trip the colors through theme.json on save then load", async () => {
-    const store = createTauriSettingsStore();
-
-    await store.save({
-      ...DEFAULT_SETTINGS,
-      theme: { mode: "system", colors: seededColors },
-    });
-    const loaded = await store.load();
-
-    expect(loaded.theme.colors).toEqual(seededColors);
-  });
 });

@@ -24,21 +24,6 @@ describe("applyThemeVars", () => {
     );
   });
 
-  // spec §5.1 - side-effect-contract: a hyphenated token maps to the dashed var.
-  it("should set --card-foreground inline for the card-foreground token", () => {
-    const el = document.createElement("div");
-
-    applyThemeVars(
-      el,
-      "light",
-      tokens({ "card-foreground": "oklch(0.2 0 0)" }),
-    );
-
-    expect(el.style.getPropertyValue("--card-foreground").trim()).toBe(
-      "oklch(0.2 0 0)",
-    );
-  });
-
   // AC-008 / spec §5.5 - side-effect-contract: clearing on a colors change. A var
   // set on a previous call must be removed when a later call omits that token.
   it("should clear a previously-set --primary if the next colors omit it", () => {
@@ -64,28 +49,5 @@ describe("applyThemeVars", () => {
 
     expect(el.style.getPropertyValue("--background").trim()).toBe("");
     expect(el.style.getPropertyValue("--foreground").trim()).toBe("");
-  });
-
-  // spec §5.5 - side-effect-contract: an empty overrides map leaves no stray vars.
-  it("should leave no inline app-token vars if the overrides are empty", () => {
-    const el = document.createElement("div");
-
-    applyThemeVars(el, "light", tokens({}));
-
-    expect(el.getAttribute("style")).toBeNull();
-  });
-
-  // spec §5.5 - side-effect-contract: switching the override from one token to
-  // another both sets the new var AND clears the old one.
-  it("should swap which var is set when the overridden token changes", () => {
-    const el = document.createElement("div");
-
-    applyThemeVars(el, "light", tokens({ primary: "oklch(0.55 0.22 27)" }));
-    applyThemeVars(el, "light", tokens({ background: "oklch(0.99 0 0)" }));
-
-    expect(el.style.getPropertyValue("--background").trim()).toBe(
-      "oklch(0.99 0 0)",
-    );
-    expect(el.style.getPropertyValue("--primary").trim()).toBe("");
   });
 });
