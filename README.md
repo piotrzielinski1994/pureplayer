@@ -46,6 +46,16 @@ The Windows and macOS builds ship no ffmpeg: `scripts/fetch-libmpv.sh` puts the 
 Each launch writes a fresh `pureplayer-<ts>.log` to the OS app-log dir (macOS
 `~/Library/Logs/com.pzielinski.pureplayer/`).
 
+## Installing
+
+- **macOS (Homebrew):** `brew install --cask piotrzielinski1994/tap/pureplayer`
+- **Windows (winget):** `winget install pzielinski.pureplayer`
+- **Any OS (manual):** download the installer for your platform from the [latest Release](https://github.com/piotrzielinski1994/pureplayer/releases/latest).
+
+Both package manifests are updated automatically on every published Release: the Homebrew cask via
+[`publish-cask.yml`](.github/workflows/publish-cask.yml) and the winget manifest via
+[`publish-winget.yml`](.github/workflows/publish-winget.yml).
+
 ## Features
 
 - **Playlist** - flat sidebar of the open files; `Open files` (`Mod+O`) replaces it, opening from the OS (Explorer double-click) appends and plays the file, drag & drop
