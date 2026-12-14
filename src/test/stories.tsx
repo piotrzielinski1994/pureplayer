@@ -1,3 +1,4 @@
+import type { LogStream } from "@pziel/pureui";
 import type { Decorator } from "@storybook/react-vite";
 import { emit } from "@tauri-apps/api/event";
 import {
@@ -13,7 +14,6 @@ import {
   useWorkspace,
   WorkspaceProvider,
 } from "@/components/workspace/workspace-context";
-import type { LogStream } from "@/lib/logging/log-stream";
 import { demoMedia } from "@/lib/playlist/demo-seed";
 import type { ProgressMap } from "@/lib/progress/progress";
 

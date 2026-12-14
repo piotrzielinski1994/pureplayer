@@ -1,4 +1,9 @@
-import { type LogLine, parseLogLine } from "@pziel/pureui";
+import {
+  type LogLine,
+  type LogStream,
+  parseLogLine,
+  useLogStream,
+} from "@pziel/pureui";
 import {
   createContext,
   type ReactNode,
@@ -32,7 +37,6 @@ import {
   type ViewportTransform,
 } from "@/components/workspace/viewport-transform";
 import { log } from "@/lib/logging/log";
-import { createNoopLogStream, type LogStream } from "@/lib/logging/log-stream";
 import {
   clearProgress,
   END_TOLERANCE_SEC,
@@ -878,27 +882,7 @@ export function WorkspaceProvider({
     [logLines, appendLogLine, clearLogLines],
   );
 
-  // Subscribe the injected log stream to appendLogLine once on mount (appendLogLine has stable
-  // identity). The subscribe resolves async, so an unsubscribe that lands after unmount is called
-  // immediately via the disposed flag. Defaults to the noop stream (browser/test).
-  useEffect(() => {
-    const stream = logStream ?? createNoopLogStream();
-    let disposed = false;
-    let unsubscribe: (() => void) | null = null;
-    stream.subscribe(appendLogLine).then((fn) => {
-      if (disposed) {
-        fn();
-        return;
-      }
-      unsubscribe = fn;
-    });
-    return () => {
-      disposed = true;
-      if (unsubscribe) {
-        unsubscribe();
-      }
-    };
-  }, [logStream, appendLogLine]);
+  useLogStream(logStream, appendLogLine);
 
   return (
     <WorkspaceContext.Provider value={value}>

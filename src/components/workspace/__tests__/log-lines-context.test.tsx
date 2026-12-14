@@ -1,3 +1,4 @@
+import type { LogStream } from "@pziel/pureui";
 import { act, render, screen } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { describe, expect, it, vi } from "vitest";
@@ -5,7 +6,6 @@ import {
   useLogLines,
   WorkspaceProvider,
 } from "@/components/workspace/workspace-context";
-import type { LogStream } from "@/lib/logging/log-stream";
 
 function LogProbe() {
   const { logLines, clearLogLines } = useLogLines();
