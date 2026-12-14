@@ -1,4 +1,5 @@
 import {
+  createHandleUpdateToastSink,
   UpdateChecker,
   type UpdateController,
   type UpdateInfo,
@@ -8,10 +9,9 @@ import userEvent from "@testing-library/user-event";
 import { afterEach, describe, expect, it, vi } from "vitest";
 
 import { ToastProvider, useToast } from "@/components/ui/toast";
-import { createPlayerUpdateToastSink } from "@/lib/updater/update-toast-sink";
 
 // AC-009 parity: pureplayer wires the hoisted pureui updater flow to its OWN
-// ToastProvider via createPlayerUpdateToastSink. This test drives the real
+// ToastProvider via createHandleUpdateToastSink. This test drives the real
 // UpdateChecker (from pureui) through the real ToastProvider + the app sink, so
 // the assertions prove the app's toast presentation is preserved: a persistent
 // toast that survives the 2500ms auto-dismiss, the "Update now" button replaced
@@ -37,7 +37,7 @@ function controllerWith(info: UpdateInfo | null): UpdateController {
 // ToastProvider's `show` - the same wiring AppProviders uses.
 function CheckerHarness({ controller }: { controller: UpdateController }) {
   const { show } = useToast();
-  const sink = createPlayerUpdateToastSink(show);
+  const sink = createHandleUpdateToastSink(show);
   return <UpdateChecker controller={controller} sink={sink} />;
 }
 

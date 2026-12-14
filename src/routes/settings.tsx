@@ -1,5 +1,6 @@
 import {
   Button,
+  createHandleUpdateToastSink,
   UpdatesSection,
   useActionHotkeys,
   useUpdater,
@@ -12,14 +13,13 @@ import { ThemeSection } from "@/components/settings/theme-section";
 import { useToast } from "@/components/ui/toast";
 import { log } from "@/lib/logging/log";
 import { useEffectiveShortcuts } from "@/lib/shortcuts/use-effective-shortcuts";
-import { createPlayerUpdateToastSink } from "@/lib/updater/update-toast-sink";
 import { rootRoute } from "@/routes/__root";
 
 function SettingsPage() {
   const navigate = useNavigate();
   const { controller, getVersion } = useUpdater();
   const { show } = useToast();
-  const [sink] = useState(() => createPlayerUpdateToastSink(show));
+  const [sink] = useState(() => createHandleUpdateToastSink(show));
 
   useEffect(() => {
     log.info("navigation: settings page entered");
