@@ -38,6 +38,10 @@ After any code change, run `npm run tauri:fast` (`tauri build --no-bundle`) with
 - Prefix the message with the area (`playback:`, `playlist:`, `layout:`, `settings:`, `update:`, `hls:`, `mpv:`, `app:`) so lines group in the panel.
 - High-frequency loops (`timeupdate` progress reports, pointer-move scrubbing, per-request serving) stay at `debug` or are logged only when state is actually written, so the log file stays readable.
 
+## Updater and log search
+
+- The delta updater and log-line parsing/search come from pureui: TS `createDeltaUpdateController`, `createHandleUpdateToastSink`, `parseLogLine`, `filterLogLines` from `@pziel/pureui`; Rust check/install from the `pure-delta-update` crate (git dependency pinned to a `pure-delta-update-vX.Y.Z` tag in `src-tauri/Cargo.toml`). Change that behaviour THERE. pureplayer keeps only its glue: the Tauri `invoke`/`listen` deps + the `update: ` log prefix in `src/lib/updater/update-controller-for-env.ts`, the `UpdaterConfig` const + two `#[tauri::command]` wrappers in `src-tauri/src/delta_update.rs`, and the log-search `KV_FIELDS` in `logs-panel.tsx` (add a key there when the backend starts emitting it). `src-tauri/patchgen` writes the `deltas.json` the crate reads, so a schema change lands in both.
+
 ## Playback (pureplayer-only)
 
 - Every file is played through a **native `mpv` window** (`useMpv = mpvAvailable`); the ffmpeg + `<video>` path is only the fallback when mpv fails to start. The `<video>` CSS (rotate/fit/zoom/invert) does not reach the mpv picture, so each viewport transform also needs an mpv equivalent (`mpvSetTransform`, `mpvSetInvertColors`), and status text for changes with no HTML overlay (track change, invert) goes through mpv OSD (`mpvShowText`). A React overlay above the mpv window IS visible (the top-right corner overlay proves it), so never duplicate one in the OSD: mpv `show-text` ignores `{\an9}` and always draws at the window's top-left, where the sidebar covers it. Never disable the mpv path to "fix" an overlay - forcing ffmpeg to transcode large files burns ~50% CPU and kills playback performance.

@@ -2,8 +2,9 @@
 name = "patchgen"
 version = "0.1.0"
 edition = "2021"
-description = "Generates bsdiff patches + deltas.json between two pureplayer releases"
 publish = false
+
+[workspace]
 
 [dependencies]
 qbsdiff = "1"
