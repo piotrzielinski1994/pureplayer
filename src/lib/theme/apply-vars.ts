@@ -1,8 +1,8 @@
+import { APP_TOKENS } from "@pziel/pureui";
 import type {
   AppTokenName,
   ThemeColorOverrides,
 } from "@/lib/settings/settings";
-import { APP_TOKENS } from "@/lib/theme/theme-defaults";
 
 function cssVarName(token: AppTokenName): string {
   return `--${token}`;

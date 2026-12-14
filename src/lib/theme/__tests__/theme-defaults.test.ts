@@ -49,3 +49,22 @@ describe("DEFAULT_THEME_COLORS app tokens", () => {
     );
   });
 });
+
+// behavior: R5 AC-007 / TC-011 - the flat map is derived from pureui's defaults;
+// the token catalog itself (APP_TOKENS) is imported from pureui, not re-declared here.
+describe("DEFAULT_THEME_COLORS from pureui", () => {
+  it("should export only a flat DEFAULT_THEME_COLORS equal to the pureui defaults if pureui owns the catalog", async () => {
+    const pureui = await import("@pziel/pureui");
+    const appDefaults = await import("@/lib/theme/theme-defaults");
+
+    expect(Object.keys(appDefaults)).toEqual(["DEFAULT_THEME_COLORS"]);
+    expect(Object.keys(DEFAULT_THEME_COLORS.light)).toHaveLength(18);
+    expect(DEFAULT_THEME_COLORS.light).not.toHaveProperty("tokens");
+    expect(DEFAULT_THEME_COLORS.light).toEqual(
+      pureui.DEFAULT_THEME_COLORS.light.tokens,
+    );
+    expect(DEFAULT_THEME_COLORS.dark).toEqual(
+      pureui.DEFAULT_THEME_COLORS.dark.tokens,
+    );
+  });
+});
