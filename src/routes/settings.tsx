@@ -1,6 +1,5 @@
 import {
   Button,
-  createSonnerUpdateToastSink,
   UpdatesSection,
   useActionHotkeys,
   useUpdater,
@@ -13,9 +12,8 @@ import { ShortcutsSection } from "@/components/settings/shortcuts-section";
 import { ThemeSection } from "@/components/settings/theme-section";
 import { log } from "@/lib/logging/log";
 import { useEffectiveShortcuts } from "@/lib/shortcuts/use-effective-shortcuts";
+import { updateToastSink } from "@/lib/updater/update-toast-sink";
 import { rootRoute } from "@/routes/__root";
-
-const updateToastSink = createSonnerUpdateToastSink(toast);
 
 function SettingsPage() {
   const navigate = useNavigate();

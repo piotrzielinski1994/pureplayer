@@ -1,6 +1,5 @@
 import {
   createAppVersionGetter,
-  createSonnerUpdateToastSink,
   installBrowserDefaultGuards,
   Toaster,
   UpdateChecker,
@@ -11,7 +10,6 @@ import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { getVersion } from "@tauri-apps/api/app";
 import { isTauri } from "@tauri-apps/api/core";
 import { type ReactNode, useEffect, useState } from "react";
-import { toast } from "sonner";
 import { log } from "@/lib/logging/log";
 import { demoSettings } from "@/lib/playlist/demo-seed";
 import { ProgressProvider } from "@/lib/progress/progress-context";
@@ -25,10 +23,9 @@ import { SettingsProvider } from "@/lib/settings/settings-context";
 import { createTauriSettingsStore } from "@/lib/settings/tauri-store";
 import { ThemeProvider } from "@/lib/theme/theme-context";
 import { createUpdateControllerForEnv } from "@/lib/updater/update-controller-for-env";
+import { updateToastSink } from "@/lib/updater/update-toast-sink";
 
 const getAppVersion = createAppVersionGetter({ isTauri, getVersion });
-
-const updateToastSink = createSonnerUpdateToastSink(toast);
 
 export function AppProviders({ children }: { children: ReactNode }) {
   const [queryClient] = useState(
