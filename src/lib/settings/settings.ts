@@ -1,4 +1,7 @@
-import type { SettingsStore as GenericSettingsStore } from "@pziel/pureui";
+import type {
+  AppTokenName,
+  SettingsStore as GenericSettingsStore,
+} from "@pziel/pureui";
 
 import {
   SHORTCUT_ACTIONS,
@@ -12,25 +15,7 @@ export type PanelLayout = Record<string, number>;
 
 export type ThemeMode = "light" | "dark" | "system";
 
-export type AppTokenName =
-  | "background"
-  | "foreground"
-  | "card"
-  | "card-foreground"
-  | "popover"
-  | "popover-foreground"
-  | "primary"
-  | "primary-foreground"
-  | "secondary"
-  | "secondary-foreground"
-  | "muted"
-  | "muted-foreground"
-  | "accent"
-  | "accent-foreground"
-  | "destructive"
-  | "border"
-  | "input"
-  | "ring";
+export type { AppTokenName };
 
 // Sparse per-mode override map. An absent key means "use the built-in default
 // for that token in that mode" (defaults live in src/lib/theme/theme-defaults).
