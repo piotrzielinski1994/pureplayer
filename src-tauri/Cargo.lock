@@ -2855,15 +2855,26 @@ dependencies = [
 ]
 
 [[package]]
+name = "pure-logging"
+version = "0.1.0"
+source = "git+https://github.com/piotrzielinski1994/pureui?tag=pure-logging-v0.1.0#05dbb4213c025fe6f00b17c0f088482889f75cfa"
+dependencies = [
+ "chrono",
+ "log",
+ "tauri",
+ "tauri-plugin-log",
+]
+
+[[package]]
 name = "pureplayer"
 version = "0.3.4"
 dependencies = [
- "chrono",
  "libloading 0.8.9",
  "log",
  "objc2",
  "objc2-app-kit",
  "pure-delta-update",
+ "pure-logging",
  "serde",
  "serde_json",
  "tauri",
