@@ -1,6 +1,8 @@
 import type {
   AppTokenName,
   SettingsStore as GenericSettingsStore,
+  PanelLayout,
+  ThemeMode,
 } from "@pziel/pureui";
 
 import {
@@ -11,11 +13,7 @@ import { safeNormalize } from "@/lib/shortcuts/resolve";
 
 export type SortDirection = "asc" | "desc";
 
-export type PanelLayout = Record<string, number>;
-
-export type ThemeMode = "light" | "dark" | "system";
-
-export type { AppTokenName };
+export type { AppTokenName, PanelLayout, ThemeMode };
 
 // Sparse per-mode override map. An absent key means "use the built-in default
 // for that token in that mode" (defaults live in src/lib/theme/theme-defaults).
