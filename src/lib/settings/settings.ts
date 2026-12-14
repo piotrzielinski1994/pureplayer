@@ -1,8 +1,9 @@
-import type {
-  AppTokenName,
-  SettingsStore as GenericSettingsStore,
-  PanelLayout,
-  ThemeMode,
+import {
+  APP_TOKENS,
+  type AppTokenName,
+  type SettingsStore as GenericSettingsStore,
+  type PanelLayout,
+  type ThemeMode,
 } from "@pziel/pureui";
 
 import {
@@ -132,26 +133,7 @@ function isThemeMode(value: unknown): value is ThemeMode {
   return typeof value === "string" && THEME_MODES.includes(value as ThemeMode);
 }
 
-const APP_TOKEN_NAMES = new Set<string>([
-  "background",
-  "foreground",
-  "card",
-  "card-foreground",
-  "popover",
-  "popover-foreground",
-  "primary",
-  "primary-foreground",
-  "secondary",
-  "secondary-foreground",
-  "muted",
-  "muted-foreground",
-  "accent",
-  "accent-foreground",
-  "destructive",
-  "border",
-  "input",
-  "ring",
-]);
+const APP_TOKEN_NAMES = new Set<string>(APP_TOKENS);
 
 function mergeTokenMap(value: unknown): ThemeColorOverrides {
   if (!isRecord(value)) {
