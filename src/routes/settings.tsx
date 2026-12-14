@@ -1,25 +1,25 @@
 import {
   Button,
-  createHandleUpdateToastSink,
+  createSonnerUpdateToastSink,
   UpdatesSection,
   useActionHotkeys,
   useUpdater,
 } from "@pziel/pureui";
 import { createRoute, Link, useNavigate } from "@tanstack/react-router";
-import { useEffect, useState } from "react";
+import { useEffect } from "react";
+import { toast } from "sonner";
 import { PlaybackSection } from "@/components/settings/playback-section";
 import { ShortcutsSection } from "@/components/settings/shortcuts-section";
 import { ThemeSection } from "@/components/settings/theme-section";
-import { useToast } from "@/components/ui/toast";
 import { log } from "@/lib/logging/log";
 import { useEffectiveShortcuts } from "@/lib/shortcuts/use-effective-shortcuts";
 import { rootRoute } from "@/routes/__root";
 
+const updateToastSink = createSonnerUpdateToastSink(toast);
+
 function SettingsPage() {
   const navigate = useNavigate();
   const { controller, getVersion } = useUpdater();
-  const { show } = useToast();
-  const [sink] = useState(() => createHandleUpdateToastSink(show));
 
   useEffect(() => {
     log.info("navigation: settings page entered");
@@ -52,8 +52,8 @@ function SettingsPage() {
         <UpdatesSection
           controller={controller}
           getVersion={getVersion}
-          sink={sink}
-          notify={{ info: show, error: show }}
+          sink={updateToastSink}
+          notify={{ info: toast, error: toast.error }}
         />
       </div>
     </div>

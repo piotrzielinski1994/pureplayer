@@ -1,8 +1,8 @@
+import { Toaster } from "@pziel/pureui";
 import type { Decorator, Preview } from "@storybook/react-vite";
 import { HotkeysProvider } from "@tanstack/react-hotkeys";
 import { mockIPC, mockWindows } from "@tauri-apps/api/mocks";
 import { type ReactNode, useState } from "react";
-import { ToastProvider } from "@/components/ui/toast";
 import { createInMemorySettingsStore } from "@/lib/settings/in-memory-store";
 import {
   DEFAULT_SETTINGS,
@@ -32,7 +32,8 @@ function StoryProviders({
     <SettingsProvider store={store}>
       <ThemeProvider>
         <HotkeysProvider>
-          <ToastProvider>{children}</ToastProvider>
+          {children}
+          <Toaster />
         </HotkeysProvider>
       </ThemeProvider>
     </SettingsProvider>

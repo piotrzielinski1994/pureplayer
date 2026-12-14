@@ -1,7 +1,8 @@
 import {
   createAppVersionGetter,
-  createHandleUpdateToastSink,
+  createSonnerUpdateToastSink,
   installBrowserDefaultGuards,
+  Toaster,
   UpdateChecker,
   UpdaterProvider,
 } from "@pziel/pureui";
@@ -10,7 +11,7 @@ import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { getVersion } from "@tauri-apps/api/app";
 import { isTauri } from "@tauri-apps/api/core";
 import { type ReactNode, useEffect, useState } from "react";
-import { ToastProvider, useToast } from "@/components/ui/toast";
+import { toast } from "sonner";
 import { log } from "@/lib/logging/log";
 import { demoSettings } from "@/lib/playlist/demo-seed";
 import { ProgressProvider } from "@/lib/progress/progress-context";
@@ -27,18 +28,7 @@ import { createUpdateControllerForEnv } from "@/lib/updater/update-controller-fo
 
 const getAppVersion = createAppVersionGetter({ isTauri, getVersion });
 
-// Bridges the injected controller into the ToastProvider's `show`, so the
-// startup checker drives pureplayer's own toast presentation (the sink is the
-// app-owned half of the DI seam; pureui owns the flow).
-function UpdateCheckerBridge({
-  controller,
-}: {
-  controller: ReturnType<typeof createUpdateControllerForEnv>;
-}) {
-  const { show } = useToast();
-  const [sink] = useState(() => createHandleUpdateToastSink(show));
-  return <UpdateChecker controller={controller} sink={sink} />;
-}
+const updateToastSink = createSonnerUpdateToastSink(toast);
 
 export function AppProviders({ children }: { children: ReactNode }) {
   const [queryClient] = useState(
@@ -75,15 +65,17 @@ export function AppProviders({ children }: { children: ReactNode }) {
         <ProgressProvider store={progressStore}>
           <ThemeProvider>
             <HotkeysProvider>
-              <ToastProvider>
-                <UpdaterProvider
+              <UpdaterProvider
+                controller={updateController}
+                getVersion={getAppVersion}
+              >
+                <UpdateChecker
                   controller={updateController}
-                  getVersion={getAppVersion}
-                >
-                  <UpdateCheckerBridge controller={updateController} />
-                  {children}
-                </UpdaterProvider>
-              </ToastProvider>
+                  sink={updateToastSink}
+                />
+                {children}
+              </UpdaterProvider>
+              <Toaster />
             </HotkeysProvider>
           </ThemeProvider>
         </ProgressProvider>
