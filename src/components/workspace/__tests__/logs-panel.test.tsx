@@ -1,10 +1,9 @@
+import type { LogStream } from "@pziel/pureui";
 import { render, screen, waitFor, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { describe, expect, it } from "vitest";
-
 import { LogsPanel } from "@/components/workspace/logs-panel";
 import { WorkspaceProvider } from "@/components/workspace/workspace-context";
-import type { LogStream } from "@/lib/logging/log-stream";
 
 const INFO =
   "[2026-08-15T09:00:00Z][INFO] prepare_media path=/tmp/x.mkv container=matroska v=h264 a=aac";
