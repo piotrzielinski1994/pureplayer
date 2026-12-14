@@ -1,13 +1,32 @@
-import { cn, ScrollArea } from "@pziel/pureui";
-import { Trash2 } from "lucide-react";
-import { useEffect, useMemo, useRef, useState } from "react";
-import { useLogLines } from "@/components/workspace/workspace-context";
-import type { LogLevel, LogLine } from "@/lib/logging/log-line";
 import {
+  cn,
   filterLogLines,
   type HighlightSegment,
   highlightLogSearch,
-} from "@/lib/logging/log-search";
+  type LogLevel,
+  type LogLine,
+  ScrollArea,
+} from "@pziel/pureui";
+import { Trash2 } from "lucide-react";
+import { useEffect, useMemo, useRef, useState } from "react";
+import { useLogLines } from "@/components/workspace/workspace-context";
+
+// The kv keys pureplayer's OWN backend emits (media.rs prepare_media / bg audio / remux + the
+// FE log_playback bridge), so `field:value` search is useful against the local log lines.
+const KV_FIELDS = [
+  "path",
+  "container",
+  "v",
+  "a",
+  "plan",
+  "pid",
+  "out",
+  "code",
+  "swap_id",
+  "source",
+  "url",
+  "root",
+] as const;
 
 // The message text is ALWAYS muted grey regardless of level - only the level BADGE carries the
 // signal color (see LEVEL_BADGE_CLASS), so an error is identified by its red badge alone, not a
@@ -118,7 +137,7 @@ export function LogsPanel() {
   const { logLines, clearLogLines } = useLogLines();
   const [search, setSearch] = useState("");
   const filtered = useMemo(
-    () => filterLogLines(logLines, search),
+    () => filterLogLines(logLines, search, { kvFields: KV_FIELDS }),
     [logLines, search],
   );
   // Stick the list to the bottom as new lines arrive (only while the panel is open).

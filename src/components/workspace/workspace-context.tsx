@@ -1,3 +1,4 @@
+import { type LogLine, parseLogLine } from "@pziel/pureui";
 import {
   createContext,
   type ReactNode,
@@ -31,7 +32,6 @@ import {
   type ViewportTransform,
 } from "@/components/workspace/viewport-transform";
 import { log } from "@/lib/logging/log";
-import { type LogLine, parseLogLine } from "@/lib/logging/log-line";
 import { createNoopLogStream, type LogStream } from "@/lib/logging/log-stream";
 import {
   clearProgress,
