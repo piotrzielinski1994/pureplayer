@@ -22,7 +22,6 @@ import { resolveShortcuts, safeNormalize } from "@/lib/shortcuts/resolve";
 
 type SettingsContextValue = {
   settings: Settings;
-  saveShortcut: (id: ShortcutActionId, hotkey: string) => void;
   addShortcut: (id: ShortcutActionId, hotkey: string) => void;
   removeShortcut: (id: ShortcutActionId, hotkey: string) => void;
   replaceShortcut: (
@@ -77,17 +76,6 @@ export function SettingsProvider({ store, children }: SettingsProviderProps) {
       });
     },
     [store],
-  );
-
-  const saveShortcut = useCallback(
-    (id: ShortcutActionId, hotkey: string) => {
-      log.info(`settings: shortcut ${id}=${hotkey}`);
-      update((base) => ({
-        ...base,
-        shortcuts: { ...base.shortcuts, [id]: [hotkey] },
-      }));
-    },
-    [update],
   );
 
   const addShortcut = useCallback(
@@ -273,7 +261,6 @@ export function SettingsProvider({ store, children }: SettingsProviderProps) {
         ? null
         : {
             settings,
-            saveShortcut,
             addShortcut,
             removeShortcut,
             replaceShortcut,
@@ -291,7 +278,6 @@ export function SettingsProvider({ store, children }: SettingsProviderProps) {
           },
     [
       settings,
-      saveShortcut,
       addShortcut,
       removeShortcut,
       replaceShortcut,

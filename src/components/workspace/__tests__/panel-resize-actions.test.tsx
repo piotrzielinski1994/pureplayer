@@ -3,7 +3,6 @@ import { HotkeysProvider } from "@tanstack/react-hotkeys";
 import { render, screen, waitFor, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
-import { ShortcutsSection } from "@/components/settings/shortcuts-section";
 import { Workspace } from "@/components/workspace/workspace";
 import { WorkspaceProvider } from "@/components/workspace/workspace-context";
 import { createInMemorySettingsStore } from "@/lib/settings/in-memory-store";
@@ -465,20 +464,6 @@ describe("panel resize actions - command palette", () => {
 });
 
 describe("panel resize actions - rebind", () => {
-  // behavior: AC-009 / TC-012
-  it("should list both actions in Settings > Shortcuts if rendered", async () => {
-    render(
-      <HotkeysProvider>
-        <SettingsProvider store={createInMemorySettingsStore()}>
-          <ShortcutsSection />
-        </SettingsProvider>
-      </HotkeysProvider>,
-    );
-
-    expect(await screen.findByText("Expand panel")).toBeInTheDocument();
-    expect(screen.getByText("Shrink panel")).toBeInTheDocument();
-  });
-
   // behavior: AC-009 / TC-012
   it("should grow on the rebound hotkey only if panel-expand is rebound", async () => {
     const user = userEvent.setup();

@@ -1,5 +1,6 @@
 import {
   Button,
+  ShortcutsSection,
   UpdatesSection,
   useActionHotkeys,
   useUpdater,
@@ -8,12 +9,47 @@ import { createRoute, Link, useNavigate } from "@tanstack/react-router";
 import { useEffect } from "react";
 import { toast } from "sonner";
 import { PlaybackSection } from "@/components/settings/playback-section";
-import { ShortcutsSection } from "@/components/settings/shortcuts-section";
 import { ThemeSection } from "@/components/settings/theme-section";
 import { log } from "@/lib/logging/log";
+import { useSettings } from "@/lib/settings/settings-context";
+import { SHORTCUT_ACTIONS } from "@/lib/shortcuts/registry";
+import { findConflict, resolveShortcuts } from "@/lib/shortcuts/resolve";
 import { useEffectiveShortcuts } from "@/lib/shortcuts/use-effective-shortcuts";
 import { updateToastSink } from "@/lib/updater/update-toast-sink";
 import { rootRoute } from "@/routes/__root";
+
+function ShortcutSettings() {
+  const {
+    settings,
+    addShortcut,
+    removeShortcut,
+    replaceShortcut,
+    resetShortcut,
+  } = useSettings();
+
+  return (
+    <ShortcutsSection
+      actions={SHORTCUT_ACTIONS}
+      effective={resolveShortcuts(settings.shortcuts)}
+      overrides={settings.shortcuts}
+      store={{
+        add: addShortcut,
+        remove: removeShortcut,
+        replace: replaceShortcut,
+        reset: resetShortcut,
+      }}
+      findConflict={findConflict}
+      help={
+        <>
+          Press Add and type a combination to bind it; an action can have
+          several. Remove the × on a binding to drop it (removing the last one
+          disables the action). Escape cancels recording, so it cannot be
+          assigned.
+        </>
+      }
+    />
+  );
+}
 
 function SettingsPage() {
   const navigate = useNavigate();
@@ -46,7 +82,7 @@ function SettingsPage() {
       <div className="flex flex-1 flex-col gap-6 overflow-auto p-4">
         <PlaybackSection />
         <ThemeSection />
-        <ShortcutsSection />
+        <ShortcutSettings />
         <UpdatesSection
           controller={controller}
           getVersion={getVersion}
