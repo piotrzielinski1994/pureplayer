@@ -90,4 +90,19 @@ describe("diffOverrides / applyDefaults round-trip", () => {
 
     expect(roundTripped).toEqual(sparse);
   });
+
+  it("should drop an unknown token key from the diff", () => {
+    const edited = {
+      light: {
+        primary: "oklch(0.55 0.22 27)",
+        "legacy-token": "oklch(0.42 0 0)",
+      },
+      dark: {},
+    } as unknown as ThemeColors;
+
+    expect(diffOverrides(edited, DEFAULTS)).toEqual({
+      light: { primary: "oklch(0.55 0.22 27)" },
+      dark: {},
+    });
+  });
 });

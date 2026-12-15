@@ -1,13 +1,16 @@
 import {
+  APP_TOKENS,
+  applyThemeVars,
   ThemeProvider as BaseThemeProvider,
   type ThemeContextValue,
   useTheme as useBaseTheme,
   useThemeOptional as useBaseThemeOptional,
+  useThemeToggle as useBaseThemeToggle,
 } from "@pziel/pureui";
 import type { ReactNode } from "react";
+import { toast } from "sonner";
 import type { ThemeColors } from "@/lib/settings/settings";
 import { useSettings } from "@/lib/settings/settings-context";
-import { applyThemeVars } from "@/lib/theme/apply-vars";
 import { applyDefaults } from "@/lib/theme/overrides";
 import { DEFAULT_THEME_COLORS } from "@/lib/theme/theme-defaults";
 
@@ -26,7 +29,7 @@ export function ThemeProvider({ children }: { children: ReactNode }) {
       setMode={saveThemeMode}
       setColors={saveThemeColors}
       computeEffectiveColors={computeEffectiveColors}
-      applyVars={applyThemeVars}
+      applyVars={(el, m, c) => applyThemeVars(el, m, { tokens: c }, APP_TOKENS)}
     >
       {children}
     </BaseThemeProvider>
@@ -39,4 +42,8 @@ export function useTheme(): ThemeContextValue<ThemeColors> {
 
 export function useThemeOptional(): ThemeContextValue<ThemeColors> | null {
   return useBaseThemeOptional<ThemeColors>();
+}
+
+export function useThemeToggle(): () => void {
+  return useBaseThemeToggle(toast);
 }
