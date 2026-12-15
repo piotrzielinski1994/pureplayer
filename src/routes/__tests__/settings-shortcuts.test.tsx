@@ -86,7 +86,10 @@ describe("settings page shortcuts (R10)", { timeout: 15_000 }, () => {
 
     expect(
       chipsOf("Play / pause").map((b) => b.getAttribute("aria-label")),
-    ).toEqual([chipName("Space", "Play / pause"), chipName("Mod+P", "Play / pause")]);
+    ).toEqual([
+      chipName("Space", "Play / pause"),
+      chipName("Mod+P", "Play / pause"),
+    ]);
     expect(
       screen.getByRole("button", {
         name: `Remove ${formatForDisplay("Space")} from Play / pause`,
@@ -129,7 +132,9 @@ describe("settings page shortcuts (R10)", { timeout: 15_000 }, () => {
   // behavior: AC-006 / TC-006
   it("should replace the clicked binding in place if a chip records a free combo", async () => {
     const user = userEvent.setup();
-    const { saveSpy } = renderSettings({ "toggle-sidebar": ["Mod+B", "Mod+G"] });
+    const { saveSpy } = renderSettings({
+      "toggle-sidebar": ["Mod+B", "Mod+G"],
+    });
 
     await user.click(
       await screen.findByRole("button", {

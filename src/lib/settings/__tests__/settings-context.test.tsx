@@ -148,8 +148,13 @@ describe("SettingsProvider shortcut savers", () => {
 });
 
 function ShortcutProbe() {
-  const { settings, addShortcut, removeShortcut, replaceShortcut, resetShortcut } =
-    useSettings();
+  const {
+    settings,
+    addShortcut,
+    removeShortcut,
+    replaceShortcut,
+    resetShortcut,
+  } = useSettings();
   const bindings = settings.shortcuts["toggle-sidebar"];
 
   return (
@@ -157,10 +162,16 @@ function ShortcutProbe() {
       <span data-testid="binding">
         {bindings === undefined ? "none" : JSON.stringify(bindings)}
       </span>
-      <button type="button" onClick={() => addShortcut("toggle-sidebar", "Mod+K")}>
+      <button
+        type="button"
+        onClick={() => addShortcut("toggle-sidebar", "Mod+K")}
+      >
         add
       </button>
-      <button type="button" onClick={() => addShortcut("toggle-sidebar", "Mod+G")}>
+      <button
+        type="button"
+        onClick={() => addShortcut("toggle-sidebar", "Mod+G")}
+      >
         add second
       </button>
       <button
@@ -169,7 +180,10 @@ function ShortcutProbe() {
       >
         add invalid
       </button>
-      <button type="button" onClick={() => addShortcut("toggle-sidebar", "Mod+B")}>
+      <button
+        type="button"
+        onClick={() => addShortcut("toggle-sidebar", "Mod+B")}
+      >
         add duplicate default
       </button>
       <button
@@ -216,7 +230,10 @@ function ShortcutProbe() {
 }
 
 function renderShortcutProbe(seed: Settings["shortcuts"] = {}) {
-  const { store, saveSpy } = spiedStore({ ...DEFAULT_SETTINGS, shortcuts: seed });
+  const { store, saveSpy } = spiedStore({
+    ...DEFAULT_SETTINGS,
+    shortcuts: seed,
+  });
   render(
     <SettingsProvider store={store}>
       <ShortcutProbe />
@@ -318,7 +335,9 @@ describe("SettingsProvider shortcut mutators (R10)", () => {
     await clickProbe(user, "remove default");
 
     await expectBinding([]);
-    expect(saveSpy.mock.calls.at(-1)![0].shortcuts["toggle-sidebar"]).toEqual([]);
+    expect(saveSpy.mock.calls.at(-1)![0].shortcuts["toggle-sidebar"]).toEqual(
+      [],
+    );
   });
 
   // behavior: AC-003 / TC-002
