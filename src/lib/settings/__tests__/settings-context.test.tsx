@@ -1,6 +1,6 @@
 import { render, screen, waitFor } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
-import { describe, expect, it, vi } from "vitest";
+import { beforeEach, describe, expect, it, vi } from "vitest";
 import { createInMemorySettingsStore } from "@/lib/settings/in-memory-store";
 import {
   DEFAULT_SETTINGS,
@@ -9,6 +9,19 @@ import {
   type ThemeColors,
 } from "@/lib/settings/settings";
 import { SettingsProvider, useSettings } from "@/lib/settings/settings-context";
+
+const log = vi.hoisted(() => ({
+  trace: vi.fn(),
+  debug: vi.fn(),
+  info: vi.fn(),
+  warn: vi.fn(),
+  error: vi.fn(),
+}));
+
+vi.mock("@/lib/logging/log", async (importOriginal) => ({
+  ...(await importOriginal<typeof import("@/lib/logging/log")>()),
+  log,
+}));
 
 const COLORS_OVERRIDE: ThemeColors = {
   light: { primary: "oklch(0.55 0.22 27)" },
@@ -20,7 +33,6 @@ const COLORS_OVERRIDE: ThemeColors = {
 function Probe() {
   const {
     settings,
-    saveShortcut,
     resetShortcut,
     saveVolume,
     saveMuted,
@@ -44,12 +56,6 @@ function Probe() {
       <span data-testid="muted">{String(settings.isMuted)}</span>
       <span data-testid="sidebar-hidden">{String(settings.sidebarHidden)}</span>
       <span data-testid="theme-mode">{settings.theme.mode}</span>
-      <button
-        type="button"
-        onClick={() => saveShortcut("toggle-play", "Mod+P")}
-      >
-        save shortcut
-      </button>
       <button type="button" onClick={() => resetShortcut("toggle-play")}>
         reset shortcut
       </button>
@@ -110,32 +116,6 @@ describe("SettingsProvider", () => {
 });
 
 describe("SettingsProvider shortcut savers", () => {
-  // side-effect-contract: saveShortcut persists the override via store.save (TC-001, AC-003)
-  it("should persist the override via store.save if saveShortcut is called", async () => {
-    const user = userEvent.setup();
-    const { store, saveSpy } = spiedStore();
-
-    render(
-      <SettingsProvider store={store}>
-        <Probe />
-      </SettingsProvider>,
-    );
-
-    expect(await screen.findByTestId("toggle-play-binding")).toHaveTextContent(
-      "none",
-    );
-    await user.click(screen.getByRole("button", { name: /save shortcut/i }));
-
-    await waitFor(() => {
-      expect(saveSpy).toHaveBeenCalled();
-    });
-    const persisted = saveSpy.mock.calls.at(-1)![0];
-    expect(persisted.shortcuts["toggle-play"]).toEqual(["Mod+P"]);
-    expect(screen.getByTestId("toggle-play-binding")).toHaveTextContent(
-      "Mod+P",
-    );
-  });
-
   // side-effect-contract: resetShortcut removes the override and persists the removal (TC-005)
   it("should remove the override and persist it if resetShortcut is called", async () => {
     const user = userEvent.setup();
@@ -164,6 +144,262 @@ describe("SettingsProvider shortcut savers", () => {
     });
     const persisted = saveSpy.mock.calls.at(-1)![0];
     expect(persisted.shortcuts).not.toHaveProperty("toggle-play");
+  });
+});
+
+function ShortcutProbe() {
+  const { settings, addShortcut, removeShortcut, replaceShortcut, resetShortcut } =
+    useSettings();
+  const bindings = settings.shortcuts["toggle-sidebar"];
+
+  return (
+    <div>
+      <span data-testid="binding">
+        {bindings === undefined ? "none" : JSON.stringify(bindings)}
+      </span>
+      <button type="button" onClick={() => addShortcut("toggle-sidebar", "Mod+K")}>
+        add
+      </button>
+      <button type="button" onClick={() => addShortcut("toggle-sidebar", "Mod+G")}>
+        add second
+      </button>
+      <button
+        type="button"
+        onClick={() => addShortcut("toggle-sidebar", "not a hotkey!!")}
+      >
+        add invalid
+      </button>
+      <button type="button" onClick={() => addShortcut("toggle-sidebar", "Mod+B")}>
+        add duplicate default
+      </button>
+      <button
+        type="button"
+        onClick={() => removeShortcut("toggle-sidebar", "Mod+K")}
+      >
+        remove added
+      </button>
+      <button
+        type="button"
+        onClick={() => removeShortcut("toggle-sidebar", "Mod+B")}
+      >
+        remove default
+      </button>
+      <button
+        type="button"
+        onClick={() => replaceShortcut("toggle-sidebar", "Mod+B", "Mod+Y")}
+      >
+        replace default
+      </button>
+      <button
+        type="button"
+        onClick={() => replaceShortcut("toggle-sidebar", "Mod+B", "Mod+G")}
+      >
+        replace default with second
+      </button>
+      <button
+        type="button"
+        onClick={() => replaceShortcut("toggle-sidebar", "Mod+X", "Mod+Y")}
+      >
+        replace absent
+      </button>
+      <button
+        type="button"
+        onClick={() => replaceShortcut("toggle-sidebar", "Mod+B", "bad!!")}
+      >
+        replace with invalid
+      </button>
+      <button type="button" onClick={() => resetShortcut("toggle-sidebar")}>
+        reset sidebar
+      </button>
+    </div>
+  );
+}
+
+function renderShortcutProbe(seed: Settings["shortcuts"] = {}) {
+  const { store, saveSpy } = spiedStore({ ...DEFAULT_SETTINGS, shortcuts: seed });
+  render(
+    <SettingsProvider store={store}>
+      <ShortcutProbe />
+    </SettingsProvider>,
+  );
+  return { saveSpy };
+}
+
+const clickProbe = (user: ReturnType<typeof userEvent.setup>, name: string) =>
+  user.click(screen.getByRole("button", { name }));
+
+const expectBinding = (value: string[] | "none") =>
+  waitFor(() => {
+    expect(screen.getByTestId("binding")).toHaveTextContent(
+      value === "none" ? "none" : JSON.stringify(value),
+    );
+  });
+
+const shortcutLines = () =>
+  [log.trace, log.debug, log.info, log.warn, log.error]
+    .flatMap((fn) => fn.mock.calls.map((call) => String(call[0])))
+    .filter((line) => line.startsWith("shortcuts:"));
+
+describe("SettingsProvider shortcut mutators (R10)", () => {
+  beforeEach(() => {
+    for (const fn of Object.values(log)) {
+      fn.mockReset();
+    }
+  });
+
+  // behavior: AC-003 / TC-001
+  it("should append the binding to the effective list if addShortcut is called", async () => {
+    const user = userEvent.setup();
+    renderShortcutProbe();
+
+    await screen.findByTestId("binding");
+    await clickProbe(user, "add");
+
+    await expectBinding(["Mod+B", "Mod+K"]);
+  });
+
+  // behavior: AC-003 / TC-001
+  it("should swap the old binding in place if replaceShortcut is called", async () => {
+    const user = userEvent.setup();
+    renderShortcutProbe();
+
+    await screen.findByTestId("binding");
+    await clickProbe(user, "add second");
+    await expectBinding(["Mod+B", "Mod+G"]);
+    await clickProbe(user, "replace default");
+
+    await expectBinding(["Mod+Y", "Mod+G"]);
+  });
+
+  // behavior: AC-003 / TC-001
+  it("should drop the override if resetShortcut is called after bindings were added", async () => {
+    const user = userEvent.setup();
+    renderShortcutProbe({ "toggle-sidebar": ["Mod+K"] });
+
+    await expectBinding(["Mod+K"]);
+    await clickProbe(user, "add second");
+    await expectBinding(["Mod+K", "Mod+G"]);
+    await clickProbe(user, "reset sidebar");
+
+    await expectBinding("none");
+  });
+
+  // behavior: AC-003 / TC-002
+  it("should keep the list unchanged if addShortcut gets a binding already held", async () => {
+    const user = userEvent.setup();
+    renderShortcutProbe();
+
+    await screen.findByTestId("binding");
+    await clickProbe(user, "add duplicate default");
+    await clickProbe(user, "add");
+
+    await expectBinding(["Mod+B", "Mod+K"]);
+  });
+
+  // behavior: AC-003 / TC-002
+  it("should change nothing if addShortcut gets an invalid hotkey", async () => {
+    const user = userEvent.setup();
+    renderShortcutProbe();
+
+    await screen.findByTestId("binding");
+    await clickProbe(user, "add invalid");
+    await expectBinding("none");
+    await clickProbe(user, "add");
+
+    await expectBinding(["Mod+B", "Mod+K"]);
+  });
+
+  // behavior: AC-003 / TC-002
+  it("should persist an empty list if removeShortcut drops the only binding", async () => {
+    const user = userEvent.setup();
+    const { saveSpy } = renderShortcutProbe();
+
+    await screen.findByTestId("binding");
+    await clickProbe(user, "remove default");
+
+    await expectBinding([]);
+    expect(saveSpy.mock.calls.at(-1)![0].shortcuts["toggle-sidebar"]).toEqual([]);
+  });
+
+  // behavior: AC-003 / TC-002
+  it("should change nothing if replaceShortcut gets an absent old binding", async () => {
+    const user = userEvent.setup();
+    renderShortcutProbe();
+
+    await screen.findByTestId("binding");
+    await clickProbe(user, "replace absent");
+    await expectBinding("none");
+    await clickProbe(user, "add");
+
+    await expectBinding(["Mod+B", "Mod+K"]);
+  });
+
+  // behavior: AC-003 / TC-002
+  it("should change nothing if replaceShortcut gets an invalid new hotkey", async () => {
+    const user = userEvent.setup();
+    renderShortcutProbe();
+
+    await screen.findByTestId("binding");
+    await clickProbe(user, "replace with invalid");
+    await expectBinding("none");
+    await clickProbe(user, "add");
+
+    await expectBinding(["Mod+B", "Mod+K"]);
+  });
+
+  // behavior: AC-003 / TC-002
+  it("should de-dupe the list if replaceShortcut swaps in a binding already held", async () => {
+    const user = userEvent.setup();
+    renderShortcutProbe();
+
+    await screen.findByTestId("binding");
+    await clickProbe(user, "add second");
+    await expectBinding(["Mod+B", "Mod+G"]);
+    await clickProbe(user, "replace default with second");
+
+    await expectBinding(["Mod+G"]);
+  });
+
+  // side-effect-contract: AC-010 / TC-003
+  it("should write one shortcuts line per persisted add, remove, replace and reset", async () => {
+    const user = userEvent.setup();
+    renderShortcutProbe();
+
+    await screen.findByTestId("binding");
+    await clickProbe(user, "add");
+    await expectBinding(["Mod+B", "Mod+K"]);
+    await clickProbe(user, "remove added");
+    await expectBinding(["Mod+B"]);
+    await clickProbe(user, "replace default");
+    await expectBinding(["Mod+Y"]);
+    await clickProbe(user, "reset sidebar");
+    await expectBinding("none");
+
+    const infoLines = log.info.mock.calls.map((call) => String(call[0]));
+    for (const line of [
+      "shortcuts: add action=toggle-sidebar hotkey=Mod+K",
+      "shortcuts: remove action=toggle-sidebar hotkey=Mod+K",
+      "shortcuts: replace action=toggle-sidebar hotkey=Mod+Y old=Mod+B",
+      "shortcuts: reset action=toggle-sidebar",
+    ]) {
+      expect(infoLines.filter((l) => l === line)).toHaveLength(1);
+    }
+  });
+
+  // side-effect-contract: AC-010 / TC-003
+  it("should write no shortcuts line if add or replace gets an invalid hotkey", async () => {
+    const user = userEvent.setup();
+    renderShortcutProbe();
+
+    await screen.findByTestId("binding");
+    await clickProbe(user, "add invalid");
+    await clickProbe(user, "replace with invalid");
+    await clickProbe(user, "add");
+    await expectBinding(["Mod+B", "Mod+K"]);
+
+    expect(shortcutLines()).toEqual([
+      "shortcuts: add action=toggle-sidebar hotkey=Mod+K",
+    ]);
   });
 });
 
