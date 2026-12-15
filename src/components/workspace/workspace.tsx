@@ -27,6 +27,7 @@ import {
   watchOpenPaths,
   watchWindowFocus,
 } from "@/lib/tauri";
+import { useThemeToggle } from "@/lib/theme/theme-context";
 
 type WorkspaceProps = {
   // The player stays mounted while another route (Settings) covers it, so its
@@ -146,6 +147,7 @@ export function Workspace({ hotkeysEnabled = true }: WorkspaceProps = {}) {
     loadMedia(mediaFromPaths(paths));
   };
 
+  const toggleTheme = useThemeToggle();
   const handlers: Partial<Record<ShortcutActionId, () => void>> = {
     "open-files": () => void openFiles(),
     "toggle-play": togglePlay,
@@ -195,6 +197,7 @@ export function Workspace({ hotkeysEnabled = true }: WorkspaceProps = {}) {
       log.info("window: fullscreen toggle requested");
       void toggleFullscreen();
     },
+    "toggle-theme": toggleTheme,
     "toggle-reveal-transport": () => {
       const reveal = !settings.revealTransportOnHover;
       log.info(`settings: reveal transport on hover=${reveal}`);

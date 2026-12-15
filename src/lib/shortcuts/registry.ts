@@ -26,6 +26,7 @@ export type ShortcutActionId =
   | "toggle-logs"
   | "toggle-mini-player"
   | "toggle-fullscreen"
+  | "toggle-theme"
   | "toggle-reveal-transport"
   | "rotate-cw"
   | "cycle-fit-mode"
@@ -229,6 +230,12 @@ export const SHORTCUT_ACTIONS: readonly ShortcutAction[] = [
     description: "Enter or leave fullscreen playback.",
     defaultHotkey: "F11",
     keywords: ["full screen", "immersive"],
+  },
+  {
+    id: "toggle-theme",
+    name: "Toggle theme",
+    description: "Cycle the theme: light, dark, system.",
+    defaultHotkey: "Mod+Shift+L",
   },
   {
     id: "toggle-reveal-transport",
