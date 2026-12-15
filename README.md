@@ -112,7 +112,7 @@ releases published *after* it - the first updater-enabled release is still a man
 the pre-updater v0.1.0 cannot retro-update.
 
 Updates are **incremental** when the previous release allows it. The `deltas` job of the `Release`
-workflow (`src-tauri/patchgen`) diffs each new updater artifact against the previous release's (paired by
+workflow (pureui `crates/pure-patchgen`) diffs each new updater artifact against the previous release's (paired by
 `latest.json` platform key) and uploads one bsdiff patch per artifact plus a `deltas.json` manifest. The app then downloads just
 that patch, applies it to the artifact it cached from its own last install, checks the result
 against the manifest hash and the `latest.json` signature, and installs the reconstructed artifact.
