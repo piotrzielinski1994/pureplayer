@@ -24,6 +24,8 @@ export type ShortcutActionId =
   | "toggle-sidebar"
   | "toggle-transport"
   | "toggle-logs"
+  | "panel-expand"
+  | "panel-shrink"
   | "toggle-mini-player"
   | "toggle-fullscreen"
   | "toggle-theme"
@@ -203,6 +205,18 @@ export const SHORTCUT_ACTIONS: readonly ShortcutAction[] = [
     description: "Show or hide the application logs panel.",
     defaultHotkey: "Mod+Shift+J",
     keywords: ["log", "logs", "application log", "console", "debug", "panel"],
+  },
+  {
+    id: "panel-expand",
+    name: "Expand panel",
+    description: "Grow the focused panel (sidebar or logs).",
+    defaultHotkey: "Mod+Alt+=",
+  },
+  {
+    id: "panel-shrink",
+    name: "Shrink panel",
+    description: "Shrink the focused panel (sidebar or logs).",
+    defaultHotkey: "Mod+Alt+-",
   },
   {
     id: "toggle-mini-player",

@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
 
 import { SHORTCUT_ACTIONS } from "@/lib/shortcuts/registry";
+import { findConflict, resolveShortcuts } from "@/lib/shortcuts/resolve";
 
 describe("shortcut registry", () => {
   // behavior: action ids must be unique so each maps to exactly one handler/binding (AC-003)
@@ -19,5 +20,33 @@ describe("shortcut registry", () => {
       expect(action.name.trim().length).toBeGreaterThan(0);
       expect(action.defaultHotkey.trim().length).toBeGreaterThan(0);
     });
+  });
+
+  // behavior: AC-001 / TC-001
+  it("should register panel-expand and panel-shrink right after toggle-logs without a default conflict if enumerated", () => {
+    const ids = SHORTCUT_ACTIONS.map((action) => action.id as string);
+    const logsIndex = ids.indexOf("toggle-logs");
+
+    expect(
+      SHORTCUT_ACTIONS.find((action) => action.id === "panel-expand"),
+    ).toEqual({
+      id: "panel-expand",
+      name: "Expand panel",
+      description: "Grow the focused panel (sidebar or logs).",
+      defaultHotkey: "Mod+Alt+=",
+    });
+    expect(
+      SHORTCUT_ACTIONS.find((action) => action.id === "panel-shrink"),
+    ).toEqual({
+      id: "panel-shrink",
+      name: "Shrink panel",
+      description: "Shrink the focused panel (sidebar or logs).",
+      defaultHotkey: "Mod+Alt+-",
+    });
+    expect(ids.indexOf("panel-expand")).toBe(logsIndex + 1);
+    expect(ids.indexOf("panel-shrink")).toBe(logsIndex + 2);
+    const defaults = resolveShortcuts({});
+    expect(findConflict("Mod+Alt+=", "panel-expand", defaults)).toBeNull();
+    expect(findConflict("Mod+Alt+-", "panel-shrink", defaults)).toBeNull();
   });
 });

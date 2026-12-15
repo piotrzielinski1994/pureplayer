@@ -4,9 +4,16 @@ import { TransportBar } from '@/components/workspace/transport-bar';
 import { useWorkspace } from '@/components/workspace/workspace-context';
 import { useSettings } from '@/lib/settings/settings-context';
 import { ResizableHandle, ResizablePanel, ResizablePanelGroup } from '@pziel/pureui';
+import { useCallback } from 'react';
+import type { GroupImperativeHandle } from 'react-resizable-panels';
 
 export function WorkspaceLayout() {
-  const { isSidebarVisible, isContentVisible, isTransportVisible } = useWorkspace();
+  const { isSidebarVisible, isContentVisible, isTransportVisible, registerPanelGroup } =
+    useWorkspace();
+  const workspaceGroupRef = useCallback(
+    (handle: GroupImperativeHandle | null) => registerPanelGroup('workspace', handle),
+    [registerPanelGroup],
+  );
   const { settings, saveLayout } = useSettings();
 
   // The normal resizable tree stays MOUNTED even when content is hidden - it is
@@ -21,6 +28,7 @@ export function WorkspaceLayout() {
         <ResizablePanelGroup
           orientation="horizontal"
           className="h-full w-full"
+          groupRef={workspaceGroupRef}
           defaultLayout={settings.layout}
           onLayoutChanged={saveLayout}
         >

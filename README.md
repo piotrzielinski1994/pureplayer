@@ -82,6 +82,7 @@ Both package manifests are updated automatically on every published Release: the
 - **Logs panel** (`Mod+Shift+J`) - bottom-docked view of the app logs as they stream in: key=value
   runs are searchable with field filters like `level:error path:/tmp/x.mkv`; Clear in its header.
   Hidden by default, hidden on fullscreen, hidden in mini player.
+- **Panel resize** (`Mod+Alt+=` / `Mod+Alt+-`) - grow or shrink the sidebar or Logs panel that holds focus or was clicked last, 5% per press.
 - **Settings** (`Mod+,`) - rebind any hotkey (conflicts rejected), playback/UI defaults, theme
   (light/dark/system + per-token color customization), reveal-transport-on-hover toggle.
 - **Auto-update** - see below.

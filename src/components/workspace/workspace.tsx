@@ -1,6 +1,9 @@
 import {
   CommandPalette,
+  PANEL_RESIZE_STEP,
   type PaletteCommand,
+  type PanelResizeTarget,
+  stepLayout,
   useActionHotkeys,
 } from "@pziel/pureui";
 import { useNavigate } from "@tanstack/react-router";
@@ -28,6 +31,10 @@ import {
   watchWindowFocus,
 } from "@/lib/tauri";
 import { useThemeToggle } from "@/lib/theme/theme-context";
+import {
+  type PanelGroupKey,
+  resolveResizeTarget,
+} from "@/lib/workspace/panel-resize";
 
 type WorkspaceProps = {
   // The player stays mounted while another route (Settings) covers it, so its
@@ -68,10 +75,41 @@ export function Workspace({ hotkeysEnabled = true }: WorkspaceProps = {}) {
     resetViewportTransform,
     setSubtitlePickerOpen,
     setAudioPickerOpen,
+    getPanelGroup,
   } = useWorkspace();
   const { settings, saveRevealTransportOnHover } = useSettings();
   const [isPaletteOpen, setIsPaletteOpen] = useState(false);
   const [isDragging, setIsDragging] = useState(false);
+  const [pointerTarget, setPointerTarget] =
+    useState<PanelResizeTarget<PanelGroupKey> | null>(null);
+  const [paletteResizeTarget, setPaletteResizeTarget] =
+    useState<PanelResizeTarget<PanelGroupKey> | null>(null);
+
+  useEffect(() => {
+    const onPointerDown = (event: PointerEvent) =>
+      setPointerTarget(resolveResizeTarget(event.target as Element | null));
+    document.addEventListener("pointerdown", onPointerDown);
+    return () => document.removeEventListener("pointerdown", onPointerDown);
+  }, []);
+
+  const resizeFocusedPanel = (deltaPct: number) => {
+    const target =
+      resolveResizeTarget(document.activeElement) ??
+      (isPaletteOpen ? paletteResizeTarget : pointerTarget);
+    if (target === null || !isContentVisible) {
+      return;
+    }
+    const handle = getPanelGroup(target.group);
+    if (handle === null) {
+      return;
+    }
+    const layout = handle.getLayout();
+    if (typeof layout[target.panelId] !== "number") {
+      return;
+    }
+    log.info(`layout: panel resize group=${target.group} delta=${deltaPct}`);
+    handle.setLayout(stepLayout(layout, target, deltaPct));
+  };
   const navigate = useNavigate();
 
   // Drive isFullscreen from the REAL window state (every path: native F11, green
@@ -185,6 +223,8 @@ export function Workspace({ hotkeysEnabled = true }: WorkspaceProps = {}) {
     },
     "toggle-transport": toggleTransport,
     "toggle-logs": toggleLogs,
+    "panel-expand": () => resizeFocusedPanel(PANEL_RESIZE_STEP),
+    "panel-shrink": () => resizeFocusedPanel(-PANEL_RESIZE_STEP),
     "toggle-mini-player": () => {
       log.info(`layout: mini-player active=${isContentVisible}`);
       toggleContent();
@@ -234,6 +274,9 @@ export function Workspace({ hotkeysEnabled = true }: WorkspaceProps = {}) {
       ...handlers,
       "open-command-palette": () => {
         log.info("ui: command palette opened");
+        setPaletteResizeTarget(
+          resolveResizeTarget(document.activeElement) ?? pointerTarget,
+        );
         setIsPaletteOpen(true);
       },
     },

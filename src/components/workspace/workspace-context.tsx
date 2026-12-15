@@ -14,6 +14,7 @@ import {
   useRef,
   useState,
 } from "react";
+import type { GroupImperativeHandle } from "react-resizable-panels";
 import { clampRate } from "@/components/workspace/clamp-rate";
 import {
   clampSeekTarget,
@@ -46,6 +47,7 @@ import {
   recordProgress,
   resumePosition,
 } from "@/lib/progress/progress";
+import type { PanelGroupKey } from "@/lib/workspace/panel-resize";
 
 type SortDirection = "asc" | "desc";
 
@@ -71,6 +73,11 @@ const clampVolume = (value: number) =>
   Math.round(Math.min(1, Math.max(0, value)) * 100) / 100;
 
 type WorkspaceContextValue = {
+  registerPanelGroup: (
+    key: PanelGroupKey,
+    handle: GroupImperativeHandle | null,
+  ) => void;
+  getPanelGroup: (key: PanelGroupKey) => GroupImperativeHandle | null;
   playlist: MediaNode[];
   selectedNodeId: string | null;
   activeMediaId: string | null;
@@ -482,6 +489,24 @@ export function WorkspaceProvider({
       : playlistIds;
   }, [playlist, isShuffling, shuffleOrder]);
 
+  const panelGroups = useRef<Map<PanelGroupKey, GroupImperativeHandle>>(
+    new Map(),
+  );
+  const registerPanelGroup = useCallback(
+    (key: PanelGroupKey, handle: GroupImperativeHandle | null) => {
+      if (handle) {
+        panelGroups.current.set(key, handle);
+        return;
+      }
+      panelGroups.current.delete(key);
+    },
+    [],
+  );
+  const getPanelGroup = useCallback(
+    (key: PanelGroupKey) => panelGroups.current.get(key) ?? null,
+    [],
+  );
+
   const value = useMemo<WorkspaceContextValue>(() => {
     const activate = activateMedia;
 
@@ -829,8 +854,12 @@ export function WorkspaceProvider({
         onTransportHiddenChange?.(!next);
       },
       toggleLogs,
+      registerPanelGroup,
+      getPanelGroup,
     };
   }, [
+    registerPanelGroup,
+    getPanelGroup,
     playlist,
     effectiveOrder,
     selectedNodeId,

@@ -4,6 +4,7 @@ import {
   ResizablePanelGroup,
 } from "@pziel/pureui";
 import { useCallback, useEffect, useRef, useState } from "react";
+import type { GroupImperativeHandle } from "react-resizable-panels";
 import { LogsPanel } from "@/components/workspace/logs-panel";
 import { ResumePrompt } from "@/components/workspace/resume-prompt";
 import { TransportBar } from "@/components/workspace/transport-bar";
@@ -14,7 +15,13 @@ import { useSettings } from "@/lib/settings/settings-context";
 const IDLE_HIDE_MS = 1500;
 
 export function Content() {
-  const { isTransportVisible, isLogsVisible } = useWorkspace();
+  const { isTransportVisible, isLogsVisible, registerPanelGroup } =
+    useWorkspace();
+  const mainGroupRef = useCallback(
+    (handle: GroupImperativeHandle | null) =>
+      registerPanelGroup("main", handle),
+    [registerPanelGroup],
+  );
   const { settings } = useSettings();
   const [isPeeking, setIsPeeking] = useState(false);
   const idleTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
@@ -73,8 +80,12 @@ export function Content() {
       <div className="absolute inset-x-0 top-0 z-20">
         <ResumePrompt />
       </div>
-      <ResizablePanelGroup orientation="vertical" className="min-h-0 flex-1">
-        <ResizablePanel id="viewport" defaultSize="75%">
+      <ResizablePanelGroup
+        orientation="vertical"
+        className="min-h-0 flex-1"
+        groupRef={mainGroupRef}
+      >
+        <ResizablePanel id="viewport" defaultSize="75%" minSize="30%">
           {/* The docked bar is part of the viewport column, not a sibling of the
             whole group: the transport bar must always sit ABOVE the Logs panel. */}
           <div className="flex h-full min-h-0 flex-col">
