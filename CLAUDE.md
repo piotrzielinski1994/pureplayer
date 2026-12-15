@@ -6,10 +6,10 @@ Briefing for Claude Code. Read [README.md](README.md) first - setup, commands, r
 
 ## Shell: this is a Windows checkout
 
-Check where the repo lives before running anything. A path under `/mnt/c/...` (plus `$OS_TYPE=windows`) means the toolchain - Node, npm, cargo, tauri - is the Windows one. Run every command through PowerShell, never WSL bash:
+Check where the repo lives before running anything. A path under `/mnt/c/...` (plus `$OS_TYPE=windows`) means the toolchain - Node, npm, cargo, tauri - is the Windows one. Run every command except `git` through PowerShell, never WSL bash: WSL tools on `/mnt/c` cross the slow WSL-Windows filesystem bridge. Single-quote the `-Command` text (in double quotes bash expands `$env` to nothing); `powershell.exe` starts in the current repo dir:
 
 ```bash
-powershell.exe -NoProfile -Command "$env:PATH='%LOCALAPPDATA%\mise\shims;'+$env:PATH; cd <repo path>; npm run tauri:fast"
+powershell.exe -NoProfile -Command '$env:PATH="$env:LOCALAPPDATA\mise\shims;"+$env:PATH; npm run tauri:fast'
 ```
 
 Node, npm and cargo come from mise on Windows - a bare `powershell.exe` has no PATH entry for them, hence the prepend.
@@ -52,7 +52,7 @@ After any code change, run `npm run tauri:fast` (`tauri build --no-bundle`) with
 
 ## Environment (Windows repo, read first)
 
-- This repo lives on a Windows drive and is edited from WSL, but **ALL commands (install, build, test, lint, typecheck, tauri) must run in PowerShell on Windows - never in WSL/Ubuntu.** WSL runs overwrite `node_modules` with Linux binaries and break Windows tooling; `npm ci`/`npm install`/builds/tests in WSL have already broken the tree multiple times.
+- This repo lives on a Windows drive and is edited from WSL, but **ALL commands except `git` (install, build, test, lint, typecheck, tauri) must run in PowerShell on Windows - never in WSL/Ubuntu.** WSL runs overwrite `node_modules` with Linux binaries and break Windows tooling; `npm ci`/`npm install`/builds/tests in WSL have already broken the tree multiple times.
 - Only release builds are tested - never debug builds. Iterating and final verification are both `npm run tauri:fast` (release, no-bundle); never `npm run tauri build` - the Desktop symlinks point at the bare binary, not at a bundle.
 - If a WSL run broke `node_modules`, restore with `npm install` in PowerShell.
 - The build target is the host OS: Windows `.exe` from Windows, Linux bundle from WSL/Linux - say which one you built.
