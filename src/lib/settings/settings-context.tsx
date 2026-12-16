@@ -40,6 +40,7 @@ type SettingsContextValue = {
   saveSortDirection: (direction: SortDirection) => void;
   saveThemeMode: (mode: ThemeMode) => void;
   saveThemeColors: (colors: ThemeColors) => void;
+  saveWindowFullscreen: (fullscreen: boolean) => void;
 };
 
 const SettingsContext = createContext<SettingsContextValue | null>(null);
@@ -255,6 +256,14 @@ export function SettingsProvider({ store, children }: SettingsProviderProps) {
     [update],
   );
 
+  const saveWindowFullscreen = useCallback(
+    (fullscreen: boolean) => {
+      log.debug(`settings: window fullscreen=${fullscreen}`);
+      update((base) => ({ ...base, windowFullscreen: fullscreen }));
+    },
+    [update],
+  );
+
   const value = useMemo<SettingsContextValue | null>(
     () =>
       settings === null
@@ -275,6 +284,7 @@ export function SettingsProvider({ store, children }: SettingsProviderProps) {
             saveSortDirection,
             saveThemeMode,
             saveThemeColors,
+            saveWindowFullscreen,
           },
     [
       settings,
@@ -292,6 +302,7 @@ export function SettingsProvider({ store, children }: SettingsProviderProps) {
       saveSortDirection,
       saveThemeMode,
       saveThemeColors,
+      saveWindowFullscreen,
     ],
   );
 

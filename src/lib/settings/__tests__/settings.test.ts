@@ -20,6 +20,7 @@ describe("mergeSettings", () => {
       transportHidden: true,
       revealTransportOnHover: false,
       sortDirection: "desc",
+      windowFullscreen: true,
       theme: { mode: "dark", colors: { light: {}, dark: {} } },
     };
 
@@ -280,5 +281,33 @@ describe("mergeSettings shortcuts", () => {
 
     expect(merged.shortcuts).not.toHaveProperty("bogus");
     expect(merged.shortcuts["toggle-play"]).toEqual(["Mod+P"]);
+  });
+});
+
+describe("mergeSettings windowFullscreen", () => {
+  // behavior: the default window state is windowed (AC-001, TC-001)
+  it("should default windowFullscreen to false", () => {
+    expect(DEFAULT_SETTINGS.windowFullscreen).toBe(false);
+  });
+
+  // behavior: a persisted boolean round-trips (AC-001, TC-001)
+  it("should keep a persisted windowFullscreen boolean", () => {
+    expect(
+      mergeSettings(DEFAULT_SETTINGS, { windowFullscreen: true })
+        .windowFullscreen,
+    ).toBe(true);
+  });
+
+  // behavior: a non-boolean value falls back to false (AC-001, TC-001)
+  it("should fall back to false if windowFullscreen is not a boolean", () => {
+    expect(
+      mergeSettings(DEFAULT_SETTINGS, { windowFullscreen: "yes" })
+        .windowFullscreen,
+    ).toBe(false);
+  });
+
+  // behavior: an absent value falls back to false (AC-001, TC-001)
+  it("should fall back to false if windowFullscreen is absent", () => {
+    expect(mergeSettings(DEFAULT_SETTINGS, {}).windowFullscreen).toBe(false);
   });
 });

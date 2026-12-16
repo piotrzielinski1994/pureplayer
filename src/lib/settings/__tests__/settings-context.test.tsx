@@ -41,11 +41,15 @@ function Probe() {
     saveRevealTransportOnHover,
     saveThemeMode,
     saveThemeColors,
+    saveWindowFullscreen,
   } = useSettings();
 
   return (
     <div>
       <span data-testid="loaded">loaded</span>
+      <span data-testid="window-fullscreen">
+        {String(settings.windowFullscreen)}
+      </span>
       <span data-testid="theme-primary">
         {settings.theme.colors.light.primary ?? "none"}
       </span>
@@ -85,6 +89,9 @@ function Probe() {
       </button>
       <button type="button" onClick={() => saveThemeColors(COLORS_OVERRIDE)}>
         save theme colors
+      </button>
+      <button type="button" onClick={() => saveWindowFullscreen(true)}>
+        save window fullscreen
       </button>
     </div>
   );
@@ -597,5 +604,32 @@ describe("SettingsProvider theme saver", () => {
       expect(saveSpy).toHaveBeenCalled();
     });
     expect(saveSpy.mock.calls.at(-1)![0].theme.colors).toEqual(COLORS_OVERRIDE);
+  });
+});
+
+describe("SettingsProvider window fullscreen saver", () => {
+  // side-effect-contract: saveWindowFullscreen persists the flag with every other field kept and writes one debug line (AC-002, TC-002)
+  it("should persist windowFullscreen and keep other fields if saveWindowFullscreen is called", async () => {
+    const user = userEvent.setup();
+    const { store, saveSpy } = spiedStore({ ...DEFAULT_SETTINGS, volume: 0.5 });
+
+    render(
+      <SettingsProvider store={store}>
+        <Probe />
+      </SettingsProvider>,
+    );
+
+    await screen.findByTestId("window-fullscreen");
+    await user.click(
+      screen.getByRole("button", { name: "save window fullscreen" }),
+    );
+
+    await waitFor(() => {
+      expect(screen.getByTestId("window-fullscreen")).toHaveTextContent("true");
+    });
+    const saved = saveSpy.mock.calls.at(-1)![0];
+    expect(saved.windowFullscreen).toBe(true);
+    expect(saved.volume).toBe(0.5);
+    expect(log.debug).toHaveBeenCalledWith("settings: window fullscreen=true");
   });
 });

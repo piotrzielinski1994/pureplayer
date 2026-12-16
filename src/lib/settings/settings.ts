@@ -48,6 +48,7 @@ export type Settings = {
   transportHidden: boolean;
   revealTransportOnHover: boolean;
   sortDirection: SortDirection;
+  windowFullscreen: boolean;
   theme: ThemeSettings;
 };
 
@@ -70,6 +71,7 @@ export const DEFAULT_SETTINGS: Settings = {
   transportHidden: false,
   revealTransportOnHover: true,
   sortDirection: "asc",
+  windowFullscreen: false,
   theme: { mode: "system", colors: emptyThemeColors() },
 };
 
@@ -202,6 +204,10 @@ export function mergeSettings(defaults: Settings, partial: unknown): Settings {
       partial.sortDirection === "asc" || partial.sortDirection === "desc"
         ? partial.sortDirection
         : defaults.sortDirection,
+    windowFullscreen:
+      typeof partial.windowFullscreen === "boolean"
+        ? partial.windowFullscreen
+        : defaults.windowFullscreen,
     theme: mergeTheme(defaults.theme, partial.theme),
   };
 }
