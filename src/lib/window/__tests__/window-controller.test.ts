@@ -1,0 +1,100 @@
+import type { TauriWindow } from "@pziel/pureui";
+import { describe, expect, it, vi } from "vitest";
+import { createWindowController } from "@/lib/window/window-controller";
+
+function fakeTauriWindow(initial: boolean): {
+  win: TauriWindow;
+  emitResize: () => void;
+  state: { fullscreen: boolean };
+} {
+  const state = { fullscreen: initial };
+  const resizeListeners: Array<() => void> = [];
+  const win: TauriWindow = {
+    isFullscreen: () => Promise.resolve(state.fullscreen),
+    setFullscreen: (value: boolean) => {
+      state.fullscreen = value;
+      return Promise.resolve();
+    },
+    onResized: (handler: () => void) => {
+      resizeListeners.push(handler);
+      return Promise.resolve(() => {
+        const index = resizeListeners.indexOf(handler);
+        if (index !== -1) {
+          resizeListeners.splice(index, 1);
+        }
+      });
+    },
+  };
+  return {
+    win,
+    state,
+    emitResize: () =>
+      resizeListeners.forEach((handler) => {
+        handler();
+      }),
+  };
+}
+
+describe("createWindowController over a Tauri window", () => {
+  // behavior: reads the live fullscreen state from the window
+  it("should report the window's current fullscreen state", async () => {
+    const { win } = fakeTauriWindow(true);
+    const controller = createWindowController(() => win);
+
+    expect(await controller.isFullscreen()).toBe(true);
+  });
+
+  // behavior: applies a fullscreen change to the window
+  it("should set the window fullscreen state", async () => {
+    const { win, state } = fakeTauriWindow(false);
+    const controller = createWindowController(() => win);
+
+    await controller.setFullscreen(true);
+
+    expect(state.fullscreen).toBe(true);
+  });
+
+  // side-effect-contract: a resize that flips fullscreen notifies the listener
+  // with the new value (the window emits resize, not a dedicated fullscreen event)
+  it("should notify the listener with the new fullscreen value on a resize", async () => {
+    const fake = fakeTauriWindow(false);
+    const controller = createWindowController(() => fake.win);
+    const listener = vi.fn();
+
+    await controller.onFullscreenChange(listener);
+    fake.state.fullscreen = true;
+    fake.emitResize();
+    await Promise.resolve();
+
+    expect(listener).toHaveBeenCalledWith(true);
+  });
+
+  // behavior: only changes are reported - a resize that does NOT flip fullscreen
+  // (e.g. a plain window drag-resize) must not spam the listener
+  it("should not notify the listener if a resize does not change fullscreen", async () => {
+    const fake = fakeTauriWindow(false);
+    const controller = createWindowController(() => fake.win);
+    const listener = vi.fn();
+
+    await controller.onFullscreenChange(listener);
+    fake.emitResize();
+    await Promise.resolve();
+
+    expect(listener).not.toHaveBeenCalled();
+  });
+
+  // behavior: the resolved unsubscribe removes the resize handler (AC-003, TC-003)
+  it("should stop notifying the listener if it unsubscribed", async () => {
+    const fake = fakeTauriWindow(false);
+    const controller = createWindowController(() => fake.win);
+    const listener = vi.fn();
+
+    const unsubscribe = await controller.onFullscreenChange(listener);
+    unsubscribe();
+    fake.state.fullscreen = true;
+    fake.emitResize();
+    await Promise.resolve();
+
+    expect(listener).not.toHaveBeenCalled();
+  });
+});
