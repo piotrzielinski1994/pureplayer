@@ -15,10 +15,10 @@ const mainDependencies = (manifest: string) => {
 
 describe("shared pure-logging crate adoption (R2)", () => {
   // behavior: AC-008 / TC-009
-  it("should depend on pure-logging at tag pure-logging-v0.1.0 for all platforms and drop chrono", () => {
+  it("should depend on pure-logging at tag pure-logging-v0.2.0 for all platforms and drop chrono", () => {
     const deps = mainDependencies(read("src-tauri/Cargo.toml"));
     expect(deps).toMatch(
-      /^pure-logging\s*=\s*\{[^}]*git\s*=\s*"https:\/\/github\.com\/piotrzielinski1994\/pureui"[^}]*tag\s*=\s*"pure-logging-v0\.1\.0"/m,
+      /^pure-logging\s*=\s*\{[^}]*git\s*=\s*"https:\/\/github\.com\/piotrzielinski1994\/pureui"[^}]*tag\s*=\s*"pure-logging-v0\.2\.0"/m,
     );
     expect(deps).toMatch(/^tauri-plugin-log\s*=/m);
     expect(read("src-tauri/Cargo.toml")).not.toMatch(/^chrono\s*=/m);

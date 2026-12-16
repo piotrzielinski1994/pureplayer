@@ -47,17 +47,17 @@ describe("shared LogsPanel adoption (F2)", () => {
     expect(
       matching(
         files,
-        /LogLineRow|LogSearchInput|LEVEL_BADGE_CLASS|SEARCH_SEGMENT_CLASS|createTauriLogStream|lib\/logging\/log-stream/,
+        /LogLineRow|LogSearchInput|LEVEL_BADGE_CLASS|SEARCH_SEGMENT_CLASS|createTauriLogStream|lib\/logging\/log-stream(?!-for-env)/,
       ),
     ).toEqual([]);
   });
 
   // behavior: AC-018 / TC-025
-  it("should depend on pureui ^0.24.0 and point the docs at LogsPanel and createPluginLogStream", () => {
+  it("should depend on pureui ^0.25.0 and point the docs at LogsPanel and createPluginLogStream", () => {
     const pkg = JSON.parse(readFileSync("package.json", "utf8")) as {
       dependencies: Record<string, string>;
     };
-    expect(pkg.dependencies["@pziel/pureui"]).toBe("^0.24.0");
+    expect(pkg.dependencies["@pziel/pureui"]).toBe("^0.25.0");
     expect(
       matching(currentDocs(), /createTauriLogStream|log-stream\.ts/),
     ).toEqual([]);

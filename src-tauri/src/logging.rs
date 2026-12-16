@@ -5,6 +5,11 @@ pub fn init<R: tauri::Runtime>(app: &tauri::AppHandle<R>) {
     pure_logging::init(app, &LOGGING);
 }
 
+#[tauri::command]
+pub async fn read_launch_log() -> Result<Vec<pure_logging::LogRecord>, String> {
+    pure_logging::read_launch_log(&LOGGING)
+}
+
 #[cfg(test)]
 mod shared_config_tests {
     use super::LOGGING;

@@ -85,6 +85,7 @@ pub fn run() {
             focus::focus_webview,
             import::expand_dropped_paths,
             open_files::take_pending_open_paths,
+            logging::read_launch_log,
             delta_update::update_check,
             delta_update::update_install
         ])

@@ -1,6 +1,3 @@
-import { createNoopLogStream, createPluginLogStream } from "@pziel/pureui";
-import { isTauri } from "@tauri-apps/api/core";
-import { attachLogger } from "@tauri-apps/plugin-log";
 import { useCallback, useEffect, useState } from "react";
 import { Workspace } from "@/components/workspace/workspace";
 import {
@@ -8,19 +5,12 @@ import {
   WorkspaceProvider,
 } from "@/components/workspace/workspace-context";
 import { log } from "@/lib/logging/log";
+import { createLogStreamForEnv } from "@/lib/logging/log-stream-for-env";
 import { demoMedia } from "@/lib/playlist/demo-seed";
 import type { ProgressEntry } from "@/lib/progress/progress";
 import { useProgress } from "@/lib/progress/progress-context";
 import { isDevBrowser } from "@/lib/runtime/environment";
 import { useSettings } from "@/lib/settings/settings-context";
-
-// Only the real Tauri host forwards backend log records to the webview; the dev-browser + jsdom
-// get the noop (attachLogger would have no plugin to talk to).
-function createLogStreamForEnv() {
-  return isTauri()
-    ? createPluginLogStream(attachLogger)
-    : createNoopLogStream();
-}
 
 // The player is rendered ONCE by the root layout and stays mounted while other
 // routes paint over it: opening Settings must not unmount the <video>/mpv

@@ -1,7 +1,7 @@
-import type { LogStream } from "@pziel/pureui";
-import { render, screen, waitFor, within } from "@testing-library/react";
+import { createPluginLogStream, type LogStream } from "@pziel/pureui";
+import { act, render, screen, waitFor, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
-import { describe, expect, it } from "vitest";
+import { describe, expect, it, vi } from "vitest";
 import { LogsPanel } from "@/components/workspace/logs-panel";
 import { WorkspaceProvider } from "@/components/workspace/workspace-context";
 
@@ -48,6 +48,68 @@ const findRow = (text: string) =>
   screen
     .getAllByRole("listitem")
     .find((row) => (row.textContent ?? "").includes(text));
+
+const HISTORY_STARTING = {
+  message:
+    "[2026-12-16][10:00:00][pureplayer_lib::logging][INFO] pureplayer starting (log file pureplayer-20261216100000.log)",
+  level: 3,
+};
+const HISTORY_FAILED = {
+  message:
+    "[2026-12-16][10:00:01][pureplayer_lib::logging][ERROR] prepare_media failed path=/tmp/x.webm",
+  level: 5,
+};
+const LIVE_LINE = {
+  message:
+    "[2026-12-16][10:00:02][pureplayer_lib::logging][INFO] playback: open path=/tmp/x.mkv",
+  level: 3,
+};
+
+// A launch log holding the starting + error lines, read back by the real pureui stream, plus one
+// live record the plugin pushes after the listener attaches.
+function launchLogStream() {
+  const readHistory = vi.fn(async () => [HISTORY_STARTING, HISTORY_FAILED]);
+  const attachLogger = async (
+    onRecord: (record: { message: string; level: number }) => void,
+  ) => {
+    setTimeout(() => onRecord(LIVE_LINE), 0);
+    return () => {};
+  };
+  return {
+    stream: createPluginLogStream(attachLogger, readHistory),
+    readHistory,
+  };
+}
+
+function historyRowKinds(texts: string[]): string[] {
+  return texts.map((text) =>
+    text.includes("pureplayer starting")
+      ? "starting"
+      : text.includes("prepare_media failed path=/tmp/x.webm")
+        ? "failed"
+        : text.includes("playback: open path=/tmp/x.mkv")
+          ? "live"
+          : "other",
+  );
+}
+
+async function settle() {
+  await act(async () => {
+    await new Promise<void>((resolve) => setTimeout(resolve, 20));
+  });
+}
+
+function renderStream(stream: LogStream) {
+  return render(
+    <WorkspaceProvider logStream={stream}>
+      <LogsPanel />
+    </WorkspaceProvider>,
+  );
+}
+
+function rowTexts(): string[] {
+  return screen.queryAllByRole("listitem").map((row) => row.textContent ?? "");
+}
 
 const clearButton = () => screen.queryByRole("button", { name: "Clear logs" });
 const searchInput = () =>
@@ -221,5 +283,50 @@ describe("LogsPanel - unparseable (AC-006)", () => {
     await waitFor(() =>
       expect(findRow("raw noise without prefix")).toBeDefined(),
     );
+  });
+});
+
+describe("LogsPanel - launch log history (F9 AC-015, AC-016)", () => {
+  // behavior: TC-016
+  it("should show the launch log records oldest first with the error badge, then the live line, each once if the provider subscribes after they were written", async () => {
+    const { stream } = launchLogStream();
+    renderStream(stream);
+
+    await waitFor(() =>
+      expect(historyRowKinds(rowTexts())).toEqual([
+        "starting",
+        "failed",
+        "live",
+      ]),
+    );
+    await settle();
+
+    expect(historyRowKinds(rowTexts())).toEqual(["starting", "failed", "live"]);
+    expect(
+      within(findRow("prepare_media failed")!).getByText("error"),
+    ).toBeInTheDocument();
+  });
+
+  // behavior: TC-017 (Clear only)
+  it("should empty the panel and not read the history again if Clear is pressed while the provider stays mounted", async () => {
+    const user = userEvent.setup();
+    const { stream, readHistory } = launchLogStream();
+    renderStream(stream);
+    await waitFor(() =>
+      expect(historyRowKinds(rowTexts())).toEqual([
+        "starting",
+        "failed",
+        "live",
+      ]),
+    );
+
+    await user.click(clearButton()!);
+    await settle();
+
+    expect(rowTexts()).toEqual([]);
+    expect(
+      screen.getByText("No application logs yet this session."),
+    ).toBeInTheDocument();
+    expect(readHistory).toHaveBeenCalledTimes(1);
   });
 });

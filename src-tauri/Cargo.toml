@@ -27,7 +27,7 @@ tauri-plugin-updater = { version = "2", default-features = false, features = ["r
 tauri-plugin-process = "2"
 tauri-plugin-single-instance = "2"
 tauri-plugin-log = "2"
-pure-logging = { git = "https://github.com/piotrzielinski1994/pureui", tag = "pure-logging-v0.1.0" }
+pure-logging = { git = "https://github.com/piotrzielinski1994/pureui", tag = "pure-logging-v0.2.0" }
 tauri-plugin-libmpv = "0.3"
 log = "0.4"
 serde = { version = "1", features = ["derive"] }
