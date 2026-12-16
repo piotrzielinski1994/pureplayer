@@ -1,10 +1,49 @@
 import {
+  createNoopWindowController,
+  type WindowController,
+  WindowFullscreenSync,
+} from "@pziel/pureui";
+import {
   createRootRoute,
   Link,
   Outlet,
   useRouterState,
 } from "@tanstack/react-router";
+import { isTauri } from "@tauri-apps/api/core";
+import { useMemo, useState } from "react";
 import { PlayerPage } from "@/app/player-page";
+import { log } from "@/lib/logging/log";
+import { useSettings } from "@/lib/settings/settings-context";
+import { createWindowController } from "@/lib/window/window-controller";
+
+function createWindowControllerForEnv(): WindowController {
+  return isTauri() ? createWindowController() : createNoopWindowController();
+}
+
+export function WindowFullscreenSettingsSync({
+  controller,
+}: {
+  controller: WindowController;
+}) {
+  const { settings, saveWindowFullscreen } = useSettings();
+  const restoreLogged = useMemo<WindowController>(
+    () => ({
+      ...controller,
+      setFullscreen: (fullscreen) => {
+        log.info("window: restore fullscreen");
+        return controller.setFullscreen(fullscreen);
+      },
+    }),
+    [controller],
+  );
+  return (
+    <WindowFullscreenSync
+      controller={restoreLogged}
+      saved={settings.windowFullscreen}
+      onSave={saveWindowFullscreen}
+    />
+  );
+}
 
 // The player is the app itself, so it is mounted here - not by the "/" route -
 // and every other route is painted ON TOP of it. Navigating (e.g. to Settings)
@@ -16,9 +55,11 @@ function RootLayout() {
   const isPlayerRoute = useRouterState({
     select: (state) => state.location.pathname === "/",
   });
+  const [windowController] = useState(createWindowControllerForEnv);
 
   return (
     <div className="relative h-full w-full">
+      <WindowFullscreenSettingsSync controller={windowController} />
       <PlayerPage isActive={isPlayerRoute} />
       {!isPlayerRoute && (
         // Above the player's own overlays (transport z-20, corner text z-10);
