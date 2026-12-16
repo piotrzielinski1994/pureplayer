@@ -1,7 +1,10 @@
-import { createDeltaUpdateController } from "@pziel/pureui";
+import { readFileSync } from "node:fs";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
+const host = vi.hoisted(() => ({ tauri: false }));
 const invoke = vi.hoisted(() => vi.fn());
+const listen = vi.hoisted(() => vi.fn());
+const relaunch = vi.hoisted(() => vi.fn());
 const log = vi.hoisted(() => ({
   trace: vi.fn(),
   debug: vi.fn(),
@@ -12,73 +15,140 @@ const log = vi.hoisted(() => ({
 
 vi.mock("@tauri-apps/api/core", async (importOriginal) => ({
   ...(await importOriginal<typeof import("@tauri-apps/api/core")>()),
+  isTauri: () => host.tauri,
   invoke,
 }));
+vi.mock("@tauri-apps/api/event", () => ({ listen }));
+vi.mock("@tauri-apps/plugin-process", () => ({ relaunch }));
 vi.mock("@/lib/logging/log", () => ({ log }));
 
-import {
-  createUpdateControllerForEnv,
-  logUpdate,
-} from "@/lib/updater/update-controller-for-env";
+import { createUpdateControllerForEnv } from "@/lib/updater/update-controller-for-env";
+
+function hostWith(install: () => Promise<unknown>) {
+  host.tauri = true;
+  invoke.mockImplementation((command: string) =>
+    command === "update_install"
+      ? install()
+      : Promise.resolve(
+          command === "update_check" ? { version: "0.1.4" } : undefined,
+        ),
+  );
+  listen.mockResolvedValue(() => {});
+  relaunch.mockResolvedValue(undefined);
+}
+
+function infoLines(): string[] {
+  return log.info.mock.calls.map((call) => String(call[0]));
+}
 
 beforeEach(() => {
   for (const fn of Object.values(log)) {
     fn.mockReset();
   }
   invoke.mockReset();
+  listen.mockReset();
+  relaunch.mockReset();
+  host.tauri = false;
 });
 
 describe("update controller outside a Tauri host", () => {
-  it("should use the noop controller and invoke no update command if there is no Tauri host", async () => {
+  // TC-011, TC-014, AC-011, AC-012 - behavior + side-effect-contract: no host -> noop controller, no update command, the shared pick line only.
+  it("should use the noop controller, invoke no update command and write only the no_tauri_host pick line if there is no Tauri host", async () => {
     const controller = createUpdateControllerForEnv();
 
     const update = await controller.check();
 
     expect(update).toBeNull();
     expect(invoke).not.toHaveBeenCalled();
-    expect(log.info).toHaveBeenCalledWith(
+    expect(infoLines()).toEqual([
+      "update: controller=noop reason=no_tauri_host",
+    ]);
+    expect(log.info).not.toHaveBeenCalledWith(
       "update: noop controller (not a Tauri host)",
     );
   });
 });
 
-describe("update: lines", () => {
-  it("should write update: check, install start and install done lines if an update installs", async () => {
-    const controller = createDeltaUpdateController({
-      check: () => Promise.resolve({ version: "0.4.0" }),
-      install: () => Promise.resolve(),
-      relaunch: () => Promise.resolve(),
-      listenProgress: () => Promise.resolve(() => {}),
-      log: logUpdate,
-    });
+describe("update: lines in a Tauri host", () => {
+  // TC-013, AC-011, AC-012 - side-effect-contract: the delta pick line, then the unchanged update: lines.
+  it("should write the update: delta pick line, then check, install start, install done and relaunch lines if an update installs and relaunches", async () => {
+    hostWith(() => Promise.resolve(undefined));
+    const controller = createUpdateControllerForEnv();
 
     const update = await controller.check();
     await update?.downloadAndInstall(() => {});
+    await update?.relaunch();
 
-    expect(log.info.mock.calls.map((call) => String(call[0]))).toEqual([
-      "update: check available=true version=0.4.0",
-      "update: install start version=0.4.0",
-      "update: install done version=0.4.0",
+    expect(infoLines()).toEqual([
+      "update: controller=delta",
+      "update: check available=true version=0.1.4",
+      "update: install start version=0.1.4",
+      "update: install done version=0.1.4",
+      "update: relaunch version=0.1.4",
     ]);
+    expect(relaunch).toHaveBeenCalledTimes(1);
     expect(log.error).not.toHaveBeenCalled();
   });
 
-  it("should write an update: error line with the reason and still reject if the install fails", async () => {
-    const controller = createDeltaUpdateController({
-      check: () => Promise.resolve({ version: "0.4.0" }),
-      install: () => Promise.reject(new Error("network down")),
-      relaunch: () => Promise.resolve(),
-      listenProgress: () => Promise.resolve(() => {}),
-      log: logUpdate,
-    });
+  // TC-013, AC-011, AC-012 - behavior + side-effect-contract: a failed install rejects and writes one update: error line.
+  it("should write the update: delta pick line and one update: install failed error line and still reject if the install fails", async () => {
+    hostWith(() => Promise.reject(new Error("network down")));
+    const controller = createUpdateControllerForEnv();
 
     const update = await controller.check();
 
     await expect(update?.downloadAndInstall(() => {})).rejects.toThrow(
       "network down",
     );
-    expect(log.error).toHaveBeenCalledWith(
-      'update: install failed version=0.4.0 error="network down"',
+    expect(infoLines()).toEqual([
+      "update: controller=delta",
+      "update: check available=true version=0.1.4",
+      "update: install start version=0.1.4",
+    ]);
+    expect(log.error.mock.calls).toEqual([
+      ['update: install failed version=0.1.4 error="network down"'],
+    ]);
+  });
+});
+
+describe("update controller for env source and docs (R13)", () => {
+  // TC-010, AC-010 - structure: the app module is one createTauriUpdateController call, none of the old glue.
+  it("should hold one createTauriUpdateController call and none of the old update glue if pureui owns the controller", () => {
+    const source = readFileSync(
+      "src/lib/updater/update-controller-for-env.ts",
+      "utf8",
     );
+
+    expect(source.match(/createTauriUpdateController\(/g) ?? []).toHaveLength(
+      1,
+    );
+    expect(source).not.toMatch(
+      /createDeltaUpdateController|createNoopUpdateController|update_check|update_install|update-progress|logUpdate|isTauri\(\)/,
+    );
+  });
+
+  // TC-014, AC-012 - structure: the old pureplayer pick-line texts are gone from src.
+  it("should not keep the old noop or delta pick line texts in the app module if the shared pick line replaces them", () => {
+    const source = readFileSync(
+      "src/lib/updater/update-controller-for-env.ts",
+      "utf8",
+    );
+
+    expect(source).not.toMatch(
+      /noop controller \(not a Tauri host\)|delta controller installed/,
+    );
+  });
+
+  // TC-017, AC-015 - behavior: the updater doc names the pureui factory as the noop/delta pick.
+  it("should name createTauriUpdateController in the Updater and log search section if CLAUDE.md is read", () => {
+    const claude = readFileSync("CLAUDE.md", "utf8");
+    const start = claude.indexOf("## Updater and log search");
+    const rest = claude.slice(start + 3);
+    const end = rest.indexOf("\n## ");
+    const section = end === -1 ? rest : rest.slice(0, end);
+
+    expect(start).toBeGreaterThanOrEqual(0);
+    expect(section).toContain("createTauriUpdateController");
+    expect(section).not.toContain("logUpdate");
   });
 });
