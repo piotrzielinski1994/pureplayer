@@ -21,5 +21,4 @@ jobs:
       tag: ${{ inputs.tag }}
       releaseName: ${{ inputs.releaseName }}
       prebuild-script: scripts/ci-prebuild.sh
-      legacy-delta-keys: true
     secrets: inherit
