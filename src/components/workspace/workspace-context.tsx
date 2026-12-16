@@ -149,6 +149,7 @@ type WorkspaceContextValue = {
   toggleContent: () => void;
   toggleTransport: () => void;
   toggleLogs: () => void;
+  clearLogLines: () => void;
 };
 
 const WorkspaceContext = createContext<WorkspaceContextValue | null>(null);
@@ -297,14 +298,19 @@ export function WorkspaceProvider({
   }, []);
 
   const dismissResume = useCallback(() => {
+    if (resumePrompt === null) {
+      log.info("playback: resume prompt dismiss skipped, no prompt");
+      return;
+    }
     log.info("playback: resume prompt dismissed");
     setResumePrompt(null);
-  }, []);
+  }, [resumePrompt]);
 
   // Jumping back to the offered position goes through the normal seek path; the
   // pending resume covers media that is still loading (mpv load / HLS prepare).
   const acceptResume = useCallback(() => {
     if (resumePrompt === null) {
+      log.info("playback: resume skipped, no prompt");
       return;
     }
     const position = resumePrompt.positionSec;
@@ -655,7 +661,9 @@ export function WorkspaceProvider({
           delta,
           playbackDurationSec,
         );
-        log.info(`playback: seek by ${delta.toFixed(2)}s -> ${clamped.toFixed(2)}s`);
+        log.info(
+          `playback: seek by ${delta.toFixed(2)}s -> ${clamped.toFixed(2)}s`,
+        );
         setPlaybackCurrentSec(clamped);
         setSeekToSec(clamped);
       },
@@ -755,7 +763,9 @@ export function WorkspaceProvider({
         if (activeMediaId === null) {
           return;
         }
-        log.info(`playback: repeat ${repeatMode} -> ${nextRepeatMode(repeatMode)}`);
+        log.info(
+          `playback: repeat ${repeatMode} -> ${nextRepeatMode(repeatMode)}`,
+        );
         setRepeatMode(nextRepeatMode);
       },
       toggleShuffle: () => {
@@ -854,6 +864,7 @@ export function WorkspaceProvider({
         onTransportHiddenChange?.(!next);
       },
       toggleLogs,
+      clearLogLines,
       registerPanelGroup,
       getPanelGroup,
     };
@@ -897,6 +908,7 @@ export function WorkspaceProvider({
     subtitlePickerOpen,
     audioPickerOpen,
     toggleLogs,
+    clearLogLines,
     onProgressChange,
     onVolumeChange,
     onMutedChange,

@@ -22,6 +22,7 @@ import { useEffectiveShortcuts } from "@/lib/shortcuts/use-effective-shortcuts";
 import {
   expandDroppedPaths,
   openMediaFiles,
+  quitApp,
   setMiniWindow,
   takePendingOpenPaths,
   toggleFullscreen,
@@ -67,6 +68,10 @@ export function Workspace({ hotkeysEnabled = true }: WorkspaceProps = {}) {
     toggleTransport,
     isTransportVisible,
     toggleLogs,
+    clearLogLines,
+    acceptResume,
+    dismissResume,
+    toggleSortKey,
     setFullscreen,
     rotateClockwise,
     cycleFitMode,
@@ -188,13 +193,18 @@ export function Workspace({ hotkeysEnabled = true }: WorkspaceProps = {}) {
   const toggleTheme = useThemeToggle();
   const handlers: Partial<Record<ShortcutActionId, () => void>> = {
     "open-files": () => void openFiles(),
+    "quit-app": () => void quitApp(),
     "toggle-play": togglePlay,
+    "resume-playback": acceptResume,
+    "resume-from-start": dismissResume,
     "next-media": nextMedia,
     "prev-media": prevMedia,
     "remove-selected-media": () => {
-      if (selectedNodeId) {
-        removeMedia(selectedNodeId);
+      if (!selectedNodeId) {
+        log.info("playlist: remove skipped, no selection");
+        return;
       }
+      removeMedia(selectedNodeId);
     },
     "seek-forward": () => seekBy(5),
     "seek-back": () => seekBy(-5),
@@ -210,6 +220,8 @@ export function Workspace({ hotkeysEnabled = true }: WorkspaceProps = {}) {
     "toggle-shuffle": toggleShuffle,
     "cycle-repeat": cycleRepeat,
     "toggle-sort-direction": toggleSortDirection,
+    "toggle-sort-title": () => toggleSortKey("title"),
+    "toggle-sort-type": () => toggleSortKey("type"),
     "toggle-sidebar": () => {
       toggleSidebar();
       // In mini (content hidden) the sidebar reflows into a top bar, so flipping
@@ -223,6 +235,7 @@ export function Workspace({ hotkeysEnabled = true }: WorkspaceProps = {}) {
     },
     "toggle-transport": toggleTransport,
     "toggle-logs": toggleLogs,
+    "clear-logs": clearLogLines,
     "panel-expand": () => resizeFocusedPanel(PANEL_RESIZE_STEP),
     "panel-shrink": () => resizeFocusedPanel(-PANEL_RESIZE_STEP),
     "toggle-mini-player": () => {

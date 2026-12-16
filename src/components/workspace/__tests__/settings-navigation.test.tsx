@@ -93,4 +93,60 @@ describe("settings navigation", () => {
 
     await waitFor(() => expect(navigateSpy).toHaveBeenCalledWith({ to: "/" }));
   });
+
+  // side-effect-contract: the Back button runs the same close-settings action as Escape
+  it("should navigate back to / if the Back button is clicked", async () => {
+    const user = userEvent.setup();
+    renderSettings();
+    await screen.findByText(OPEN_SETTINGS.name);
+
+    await user.click(screen.getByRole("button", { name: "Back" }));
+
+    expect(navigateSpy).toHaveBeenCalledWith({ to: "/" });
+  });
+
+  // side-effect-contract: the settings page has its own palette listing "Back to workspace"
+  it("should navigate back to / if 'Back to workspace' is selected in the settings palette", async () => {
+    const user = userEvent.setup();
+    renderSettings();
+    await screen.findByText(OPEN_SETTINGS.name);
+
+    await user.keyboard("{Control>}k{/Control}");
+    await user.click(
+      await screen.findByRole("option", { name: /back to workspace/i }),
+    );
+
+    await waitFor(() => expect(navigateSpy).toHaveBeenCalledWith({ to: "/" }));
+  });
+
+  // side-effect-contract: Escape closes the settings palette without leaving settings
+  it("should close the settings palette but stay on settings if Escape is pressed in it", async () => {
+    const user = userEvent.setup();
+    renderSettings();
+    await screen.findByText(OPEN_SETTINGS.name);
+
+    await user.keyboard("{Control>}k{/Control}");
+    await screen.findByPlaceholderText(/type a command/i);
+    await user.keyboard("{Escape}");
+
+    await waitFor(() =>
+      expect(
+        screen.queryByPlaceholderText(/type a command/i),
+      ).not.toBeInTheDocument(),
+    );
+    expect(navigateSpy).not.toHaveBeenCalled();
+  });
 });
+
+function renderSettings() {
+  const SettingsComponent = settingsRoute.options.component!;
+  return render(
+    <HotkeysProvider>
+      <SettingsProvider store={createInMemorySettingsStore()}>
+        <ThemeProvider>
+          <SettingsComponent />
+        </ThemeProvider>
+      </SettingsProvider>
+    </HotkeysProvider>,
+  );
+}

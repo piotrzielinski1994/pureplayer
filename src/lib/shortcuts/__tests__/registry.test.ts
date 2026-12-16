@@ -49,4 +49,25 @@ describe("shortcut registry", () => {
     expect(findConflict("Mod+Alt+=", "panel-expand", defaults)).toBeNull();
     expect(findConflict("Mod+Alt+-", "panel-shrink", defaults)).toBeNull();
   });
+
+  // behavior: every button/menu action has a rebindable registry entry with its default hotkey
+  it.each([
+    ["toggle-sort-title", "Mod+Shift+N"],
+    ["toggle-sort-type", "Mod+Shift+Y"],
+    ["clear-logs", "Mod+Shift+K"],
+    ["resume-playback", "Mod+Enter"],
+    ["resume-from-start", "Mod+Shift+Enter"],
+    ["quit-app", "Mod+Q"],
+  ])("should register %s with the default hotkey %s", (id, hotkey) => {
+    expect(
+      SHORTCUT_ACTIONS.find((action) => action.id === id)?.defaultHotkey,
+    ).toBe(hotkey);
+  });
+
+  // behavior: no two actions share a default hotkey (one global scope)
+  it("should give every action a distinct default hotkey if enumerated", () => {
+    const hotkeys = SHORTCUT_ACTIONS.map((action) => action.defaultHotkey);
+
+    expect(new Set(hotkeys).size).toBe(hotkeys.length);
+  });
 });

@@ -3,7 +3,10 @@ export type ShortcutActionId =
   | "open-settings"
   | "close-settings"
   | "open-files"
+  | "quit-app"
   | "toggle-play"
+  | "resume-playback"
+  | "resume-from-start"
   | "next-media"
   | "prev-media"
   | "remove-selected-media"
@@ -21,11 +24,14 @@ export type ShortcutActionId =
   | "toggle-shuffle"
   | "cycle-repeat"
   | "toggle-sort-direction"
+  | "toggle-sort-title"
+  | "toggle-sort-type"
   | "toggle-sidebar"
   | "toggle-transport"
   | "toggle-logs"
   | "panel-expand"
   | "panel-shrink"
+  | "clear-logs"
   | "toggle-mini-player"
   | "toggle-fullscreen"
   | "toggle-theme"
@@ -75,10 +81,33 @@ export const SHORTCUT_ACTIONS: readonly ShortcutAction[] = [
     defaultHotkey: "Mod+O",
   },
   {
+    id: "quit-app",
+    name: "Quit app",
+    description: "Close the whole app.",
+    defaultHotkey: "Mod+Q",
+    keywords: ["quit", "exit", "close", "power"],
+  },
+  {
     id: "toggle-play",
     name: "Play / pause",
     description: "Toggle playback of the active media.",
     defaultHotkey: "Space",
+  },
+  {
+    id: "resume-playback",
+    name: "Resume from saved position",
+    description:
+      "Answer the resume prompt: continue the active media from its saved position.",
+    defaultHotkey: "Mod+Enter",
+    keywords: ["resume", "continue", "saved position", "prompt"],
+  },
+  {
+    id: "resume-from-start",
+    name: "Play from start",
+    description:
+      "Answer the resume prompt: keep playing the active media from the beginning.",
+    defaultHotkey: "Mod+Shift+Enter",
+    keywords: ["resume", "start", "beginning", "prompt", "dismiss"],
   },
   {
     id: "next-media",
@@ -186,6 +215,20 @@ export const SHORTCUT_ACTIONS: readonly ShortcutAction[] = [
     defaultHotkey: "Mod+Shift+S",
   },
   {
+    id: "toggle-sort-title",
+    name: "Toggle sort by title",
+    description: "Add or remove title as a playlist sort field.",
+    defaultHotkey: "Mod+Shift+N",
+    keywords: ["sort", "order", "title", "name"],
+  },
+  {
+    id: "toggle-sort-type",
+    name: "Toggle sort by type",
+    description: "Add or remove type (file format) as a playlist sort field.",
+    defaultHotkey: "Mod+Shift+Y",
+    keywords: ["sort", "order", "type", "format", "extension"],
+  },
+  {
     id: "toggle-sidebar",
     name: "Toggle sidebar",
     description: "Show or hide the playlist sidebar.",
@@ -217,6 +260,13 @@ export const SHORTCUT_ACTIONS: readonly ShortcutAction[] = [
     name: "Shrink panel",
     description: "Shrink the focused panel (sidebar or logs).",
     defaultHotkey: "Mod+Alt+-",
+  },
+  {
+    id: "clear-logs",
+    name: "Clear logs",
+    description: "Remove all lines from the application logs panel.",
+    defaultHotkey: "Mod+Shift+K",
+    keywords: ["log", "logs", "clear", "empty", "console"],
   },
   {
     id: "toggle-mini-player",

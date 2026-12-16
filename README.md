@@ -68,7 +68,7 @@ Both package manifests are updated automatically on every published Release: the
   switching them is not implemented).
 - **Playback progress** - video files remember the position you left them at (saved every few
   seconds while playing and on pause); on open a bar above the transport offers to continue there,
-  and playback starts from the beginning unless you take the offer. Audio always starts at 0, and a
+  and playback starts from the beginning unless you take the offer (`Mod+Enter` resumes, `Mod+Shift+Enter` starts over). Audio always starts at 0, and a
   video played to the end is treated as finished and restarts from 0.
 - **Transport** - prev/play-pause/next, seekable progress bar (click or drag), arrows seek ±5s
   (Shift ±1s), `Up`/`Down`/`M` volume + mute, `[`/`]` speed 0.5x-2x, auto-advance with repeat (`R`)
@@ -80,7 +80,7 @@ Both package manifests are updated automatically on every published Release: the
 - **Mini player** (`Mod+Shift+M`) - hide the viewport and shrink the window to just the playlist +
   transport bar.
 - **Logs panel** (`Mod+Shift+J`) - bottom-docked view of the app logs as they stream in: key=value
-  runs are searchable with field filters like `level:error path:/tmp/x.mkv`; Clear in its header.
+  runs are searchable with field filters like `level:error path:/tmp/x.mkv`; Clear in its header (`Mod+Shift+K`).
   Hidden by default, hidden on fullscreen, hidden in mini player.
 - **Panel resize** (`Mod+Alt+=` / `Mod+Alt+-`) - grow or shrink the sidebar or Logs panel that holds focus or was clicked last, 5% per press.
 - **Settings** (`Mod+,`) - rebind any hotkey (conflicts rejected), playback/UI defaults, theme
