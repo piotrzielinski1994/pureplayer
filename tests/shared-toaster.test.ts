@@ -49,9 +49,9 @@ describe("shared Toaster adoption (F1)", () => {
   });
 
   // behavior: AC-013 / TC-021
-  it("should depend on pureui ^0.23.0 and sonner ^2.0.7 with one installed sonner copy", () => {
+  it("should depend on pureui ^0.24.0 and sonner ^2.0.7 with one installed sonner copy", () => {
     const deps = readJson("package.json").dependencies ?? {};
-    expect(deps["@pziel/pureui"]).toBe("^0.23.0");
+    expect(deps["@pziel/pureui"]).toBe("^0.24.0");
     expect(deps.sonner).toBe("^2.0.7");
     expect(readJson("node_modules/sonner/package.json").version).toMatch(
       /^2\./,
