@@ -13,6 +13,7 @@ import type { ThemeColors } from "@/lib/settings/settings";
 import { useSettings } from "@/lib/settings/settings-context";
 import { applyDefaults } from "@/lib/theme/overrides";
 import { DEFAULT_THEME_COLORS } from "@/lib/theme/theme-defaults";
+import { useWindowIcon } from "@/lib/theme/window-icon";
 
 const computeEffectiveColors = (colors: ThemeColors): ThemeColors =>
   applyDefaults(colors, DEFAULT_THEME_COLORS);
@@ -31,9 +32,15 @@ export function ThemeProvider({ children }: { children: ReactNode }) {
       computeEffectiveColors={computeEffectiveColors}
       applyVars={(el, m, c) => applyThemeVars(el, m, { tokens: c }, APP_TOKENS)}
     >
+      <WindowIconSync />
       {children}
     </BaseThemeProvider>
   );
+}
+
+function WindowIconSync() {
+  useWindowIcon(useBaseTheme().effectiveMode);
+  return null;
 }
 
 export function useTheme(): ThemeContextValue<ThemeColors> {
