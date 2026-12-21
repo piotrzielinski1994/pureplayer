@@ -214,6 +214,8 @@ export function Viewport() {
   const [mpvActive, setMpvActive] = useState(false);
   // True once `loadfile` resolved: mpv can only seek a file that is queued.
   const [mpvLoaded, setMpvLoaded] = useState(false);
+  const mpvLoadedRef = useRef(mpvLoaded);
+  mpvLoadedRef.current = mpvLoaded;
   const [mpvAvailable, setMpvAvailable] = useState<boolean | null>(null);
   const mpvUnlistenRef = useRef<(() => void) | null>(null);
   const wasMpvRef = useRef(false);
@@ -742,9 +744,19 @@ export function Viewport() {
   // plain element seek they always had.
   useEffect(() => {
     if (mpvActive) {
-      if (seekToSec !== null) {
-        void mpvSeek(seekToSec).catch(() => {});
+      if (seekToSec === null) {
+        return;
       }
+      // `keep-open` leaves mpv paused at EOF and a replay keeps isPlaying
+      // true, so the play effect never re-fires: unpause here, but never
+      // before `loadfile` resolved (that would unpause the finished file).
+      void mpvSeek(seekToSec)
+        .then(() => {
+          if (isPlaying && mpvLoadedRef.current) {
+            return mpvPlay();
+          }
+        })
+        .catch(() => {});
       return;
     }
     const element = videoRef.current;

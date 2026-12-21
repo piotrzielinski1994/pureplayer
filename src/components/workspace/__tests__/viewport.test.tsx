@@ -719,6 +719,36 @@ describe("Viewport", () => {
     expect(lastPlay).toBeGreaterThan(newFileLoad);
   });
 
+  // regression: `keep-open` leaves mpv paused at EOF, and a replay (repeat-one,
+  // or repeat-all with one file) keeps isPlaying true, so the play effect never
+  // re-fires - the seek back to 0 must unpause mpv itself.
+  it("should unpause mpv after the replay seek if repeat is one in mpv mode", async () => {
+    mpvWorks = true;
+    const user = userEvent.setup();
+    render(
+      <WorkspaceProvider media={fixtureMedia} initialActiveMediaId="v-3">
+        <Viewport />
+        <CycleRepeatButton />
+        <TogglePlayButton />
+        <EndedButton />
+      </WorkspaceProvider>,
+    );
+    await waitFor(() => expect(mpvLoadFile).toHaveBeenCalled());
+    await user.click(screen.getByRole("button", { name: "cycle-repeat" }));
+    await user.click(screen.getByRole("button", { name: "cycle-repeat" }));
+    await user.click(screen.getByRole("button", { name: "toggle-play" }));
+    await waitFor(() => expect(mpvPlay).toHaveBeenCalled());
+
+    await user.click(screen.getByRole("button", { name: "ended" }));
+
+    await waitFor(() => expect(mpvSeek).toHaveBeenCalledWith(0));
+    const replaySeek = vi.mocked(mpvSeek).mock.invocationCallOrder.at(-1) ?? 0;
+    await waitFor(() => {
+      const lastPlay = vi.mocked(mpvPlay).mock.invocationCallOrder.at(-1) ?? 0;
+      expect(lastPlay).toBeGreaterThan(replaySeek);
+    });
+  });
+
   // behavior: the <video> CSS transform cannot reach the mpv picture, so
   // rotation, fit and zoom go to mpv
   it("should apply rotation, fit and zoom through mpv if mpv is active", async () => {
